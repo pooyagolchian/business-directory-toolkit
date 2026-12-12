@@ -72,3 +72,9 @@ searchapi-ambassador-proposal.pdf
 
 # build artifact: dataset copied in at prebuild, never committed
 packages/web/.data/
+
+# --- local verification artifacts ---
+# UI-review screenshots render real crawled listings (names, phones,
+# addresses). In git history they would be the dataset as images, beyond the
+# reach of the suppression list. See docs/adr/0002-do-not-redistribute-the-dataset.md.
+.verify/

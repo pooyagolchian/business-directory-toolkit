@@ -31,6 +31,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: ${{ inputs.stage }}
+    # The trust policy matches on environment, not ref, so the "main only"
+    # promise has to be enforced somewhere in this file too — environment
+    # branch rules live in repo settings and are easy to lose in a fork.
+    if: github.ref == 'refs/heads/main'
     steps:
       # Pinned to commit SHAs rather than tags — see the note in ci.yml. It
       # matters more here than there: this job holds an OIDC token that can
@@ -44,13 +48,16 @@ jobs:
         env:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           DATASET: ${{ vars.DATASET_S3_URI }}
+          STAGE: ${{ inputs.stage }}
         run: |
           missing=0
           if [ -z "$ROLE" ]; then
             echo "::error::Repository variable AWS_DEPLOY_ROLE_ARN is not set."
-            echo "  Create an IAM role whose trust policy allows ONLY this repo:"
+            echo "  Create an IAM role whose trust policy allows ONLY this repo"
+            echo "  and this environment (the job sets environment:, so GitHub"
+            echo "  issues an environment subject, never a ref subject):"
             echo "    token.actions.githubusercontent.com:sub ="
-            echo "      repo:${{ github.repository }}:ref:refs/heads/main"
+            echo "      repo:${{ github.repository }}:environment:$STAGE"
             echo "  then: gh variable set AWS_DEPLOY_ROLE_ARN --body <role-arn>"
             missing=1
           fi
@@ -67,7 +74,7 @@ jobs:
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -85,27 +92,21 @@ jobs:
       #
       # SETUP (once, per AWS account):
       #   1. Create an IAM OIDC provider for token.actions.githubusercontent.com
-      #   2. Create a role whose trust policy allows only this repository, and
-      #      ideally only this ref:
-      #        "token.actions.githubusercontent.com:sub":
-      #          "repo:pooyagolchian/business-directory-toolkit:ref:refs/heads/main"
+      #   2. Create a role whose trust policy allows only this repository's
+      #      deploy environments:
+      #        "token.actions.githubusercontent.com:sub": [
+      #          "repo:<owner>/<repo>:environment:dev",
+      #          "repo:<owner>/<repo>:environment:production" ]
+      #      Not `ref:refs/heads/main`: because this job sets `environment:`,
+      #      GitHub puts the environment in `sub`, so a ref-scoped policy never
+      #      matches — and the usual "fix" is to loosen it to `repo:*`.
+      #      Branch restrictions belong on the environments themselves.
       #   3. Put the role ARN in the repository variable AWS_DEPLOY_ROLE_ARN
       #
       # Scoping `sub` to the repo matters: without it, any repository on GitHub
       # could assume the role.
-      # TEMPORARY: prints only the `sub` claim of the OIDC token so the IAM
-      # trust policy can be scoped to the real value instead of a guess. The
-      # subject is not a secret — it is the string AWS matches on — and the
-      # token itself is never printed. Remove once the trust policy is pinned.
-      - name: Show OIDC subject
-        run: |
-          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value')
-          echo "sub = $(echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null | jq -r '.sub')"
-          echo "aud = $(echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null | jq -r '.aud')"
-
       - name: Assume AWS role via OIDC
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
@@ -121,5 +122,10 @@ jobs:
           DATASET_S3_URI: ${{ vars.DATASET_S3_URI }}
         run: pnpm dataset:pull
 
+      # Passed through env rather than interpolated into the script: the
+      # choice input is constrained today, but `${{ }}` inside `run:` is the
+      # pattern that becomes script injection the day an input is free text.
       - name: Deploy
-        run: npx sst deploy --stage ${{ inputs.stage }}
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: npx sst deploy --stage "$STAGE"

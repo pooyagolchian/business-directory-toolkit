@@ -36,10 +36,29 @@ export const BUSINESS_COLUMNS = [
   "services",
 ] as const;
 
-/** RFC 4180 quoting. Required: addresses contain commas, titles contain quotes. */
+/**
+ * A cell Excel or Sheets would evaluate as a formula. Business titles and
+ * addresses are written by whoever owns the Google listing, and a leads CSV is
+ * opened by someone else — so `=HYPERLINK(...)` in a title must stay text.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/**
+ * A bare number or a phone number can carry no payload — digits, spaces and
+ * `( ) . -` cannot call a function. Exempting them keeps negative coordinates
+ * and international phones (`+44 20 7946 0958`) free of a visible `'`, which
+ * Excel shows literally when it opens a CSV.
+ */
+const PLAIN_NUMBER = /^[+-]?[\d\s().-]*\d[\d\s().-]*$/;
+
+/**
+ * RFC 4180 quoting, plus formula neutralisation (OWASP's leading `'`).
+ * Quoting is required: addresses contain commas, titles contain quotes.
+ */
 export function csvCell(value: unknown): string {
   if (value === undefined || value === null) return "";
-  const text = Array.isArray(value) ? value.join("; ") : String(value);
+  let text = Array.isArray(value) ? value.join("; ") : String(value);
+  if (FORMULA_START.test(text) && !PLAIN_NUMBER.test(text)) text = `'${text}`;
   if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }

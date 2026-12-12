@@ -54,7 +54,11 @@ export async function generateStaticParams() {
 }
 
 export const dynamicParams = true;
-export const revalidate = 86_400;
+// Rendered once per deploy, then served from cache. The dataset is bundled at
+// build (ADR 0009) and takedowns apply at load (ADR 0007), so a timed
+// revalidation can only re-render identical HTML. It was 24% of all requests
+// before this (ADR 0017).
+export const revalidate = false;
 
 export async function generateMetadata({
   params,

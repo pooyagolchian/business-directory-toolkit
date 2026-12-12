@@ -28,6 +28,14 @@ import { rankPrior } from "./rows";
  */
 export const PAGE_SIZE = 50;
 
+/**
+ * The most batches a reload of /search restores — 250 rows.
+ *
+ * Far more than anyone scrolls before sharing a link, and small enough that
+ * ?page=99999999 on a one-letter query cannot render the whole corpus.
+ */
+export const MAX_RESTORED_BATCHES = 5;
+
 export interface SearchView {
   query: string;
   filter: BusinessFilter;
@@ -59,7 +67,8 @@ export function searchView(
      *
      * The page renders cumulatively, because ?page=3 now means "the 150 rows
      * the reader had scrolled past" — reloading a shared link has to restore
-     * all of them. The append endpoint renders a single batch, because that is
+     * them, up to MAX_RESTORED_BATCHES. The append endpoint renders a single
+     * batch, because that is
      * exactly what it is adding to the bottom of a list already on screen.
      */
     cumulative?: boolean;
@@ -85,6 +94,7 @@ export function searchView(
     PAGE_SIZE,
     {
       cumulative: options?.cumulative ?? false,
+      maxBatches: MAX_RESTORED_BATCHES,
     },
   );
 

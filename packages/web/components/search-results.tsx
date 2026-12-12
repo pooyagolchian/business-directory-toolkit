@@ -41,6 +41,7 @@ export function SearchResults({
   matchedByPhone,
   perPage,
   hrefForPage,
+  firstRow,
 }: {
   initialRows: CardRow[];
   initialPage: number;
@@ -55,6 +56,12 @@ export function SearchResults({
    * scheme stays in searchHref rather than being re-derived here.
    */
   hrefForPage: string[];
+  /**
+   * The 1-based position of the first row in `initialRows`. Above 1 when a
+   * reload past the restore window dropped the earliest batches — see
+   * MAX_RESTORED_BATCHES — so the counts have to start from here, not from 1.
+   */
+  firstRow: number;
 }) {
   const [rows, setRows] = useState(initialRows);
   const [page, setPage] = useState(initialPage);
@@ -130,19 +137,43 @@ export function SearchResults({
     return () => observer.disconnect();
   }, [done, autoUsed, status, loadMore]);
 
-  const shown = rows.length;
+  const skipped = Math.max(0, firstRow - 1);
+  // How far into the results the list reaches, which is what the counts and
+  // the "Load N more" arithmetic need — not how many rows are mounted.
+  const reached = skipped + rows.length;
+  const range =
+    skipped > 0
+      ? `${(skipped + 1).toLocaleString()}–${reached.toLocaleString()}`
+      : reached.toLocaleString();
+  // The batch ending just above the window: its own cumulative render restores
+  // the five batches before this one.
+  const earlierHref =
+    skipped > 0 ? hrefForPage[Math.floor(skipped / perPage) - 1] : undefined;
 
   return (
     <>
       <p className="mt-6 label text-[var(--muted)]">
         <ResultCount
-          shown={shown}
+          partial={reached < total || skipped > 0}
+          range={range}
           total={total}
           matches={matches}
           hasFilters={hasFilters}
           matchedByPhone={matchedByPhone}
         />
       </p>
+
+      {earlierHref && (
+        <p className="mt-4">
+          <Link
+            href={earlierHref}
+            prefetch={false}
+            className="label underline underline-offset-4"
+          >
+            Show earlier results
+          </Link>
+        </p>
+      )}
 
       <h2 className="sr-only">Results</h2>
       <ul className="mt-2">
@@ -158,7 +189,7 @@ export function SearchResults({
       <p aria-live="polite" className="sr-only">
         {status === "loading"
           ? "Loading more results"
-          : `Showing ${shown} of ${total} results`}
+          : `Showing ${range} of ${total.toLocaleString()} results`}
       </p>
 
       {!done && (
@@ -187,13 +218,14 @@ export function SearchResults({
           ) : (
             <>
               <p className="tabular label text-[var(--muted)]">
-                Showing {shown.toLocaleString()} of {total.toLocaleString()}
+                Showing {range} of {total.toLocaleString()}
               </p>
               {/*
                 A link, not a button. With JS this is intercepted; without it,
                 it is the pager — it navigates to ?page=N, which the server
-                renders cumulatively, so the reader keeps every row they already
-                had rather than jumping to a disconnected batch.
+                renders cumulatively, so the reader keeps the rows they already
+                had (up to MAX_RESTORED_BATCHES of them) rather than jumping to a
+                disconnected batch.
               */}
               <Link
                 href={nextHref ?? "#"}
@@ -204,7 +236,7 @@ export function SearchResults({
                 }}
                 className="label border border-[var(--field-border)] px-5 py-2.5 transition-colors hover:border-[var(--field-border-active)]"
               >
-                Load {Math.min(perPage, total - shown).toLocaleString()} more
+                Load {Math.min(perPage, total - reached).toLocaleString()} more
               </Link>
             </>
           )}
@@ -213,7 +245,9 @@ export function SearchResults({
 
       {done && pages > 1 && (
         <p className="tabular label mt-10 border-t border-[var(--rule)] pt-8 text-center text-[var(--muted)]">
-          All {total.toLocaleString()} results shown
+          {skipped > 0
+            ? `End of results · showing ${range} of ${total.toLocaleString()}`
+            : `All ${total.toLocaleString()} results shown`}
         </p>
       )}
     </>
@@ -230,13 +264,15 @@ export function SearchResults({
  * reach the rest.
  */
 function ResultCount({
-  shown,
+  partial,
+  range,
   total,
   matches,
   hasFilters,
   matchedByPhone,
 }: {
-  shown: number;
+  partial: boolean;
+  range: string;
   total: number;
   matches: number;
   hasFilters: boolean;
@@ -253,7 +289,7 @@ function ResultCount({
     <>
       {counted}
       {matchedByPhone && " · matched by phone number"}
-      {shown < total && ` · showing ${shown.toLocaleString()}`}
+      {partial && ` · showing ${range}`}
     </>
   );
 }

@@ -22,8 +22,9 @@ export const metadata: Metadata = {
 
 export default async function SearchPage(props: PageProps<"/search">) {
   // Cumulative: ?page=3 means "the 150 rows the reader had scrolled past", so a
-  // reload or a shared link restores all of them rather than dropping the
-  // reader into a disconnected batch. See paginate() in packages/core.
+  // reload or a shared link restores them rather than dropping the reader into
+  // a disconnected batch — up to MAX_RESTORED_BATCHES, past which the earliest
+  // batches are dropped. See paginate() in packages/core.
   const view = searchView(await props.searchParams, { cumulative: true });
   const { query, filter, sort, slice } = view;
 
@@ -92,6 +93,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
               matchedByPhone={view.matchedByPhone}
               perPage={PAGE_SIZE}
               hrefForPage={hrefForPage}
+              firstRow={slice.from}
             />
           ) : (
             <>

@@ -28,6 +28,39 @@ describe("csvCell", () => {
     expect(csvCell(undefined)).toBe("");
     expect(csvCell(null)).toBe("");
   });
+
+  describe("formula injection", () => {
+    // Titles and addresses are written by whoever owns the Google listing,
+    // and leads CSVs are opened in Excel or Sheets by someone else.
+    test.each(["=1+1", "+SUM(A1)", "-2+3", "@SUM(A1)", "\tcmd", "\rcmd"])(
+      "neutralises a cell starting with %j",
+      (payload) => {
+        expect(csvCell(payload).replace(/^"/, "")).toMatch(/^'/);
+      },
+    );
+
+    test("still RFC 4180-quotes a neutralised cell", () => {
+      expect(csvCell('=HYPERLINK("x","y")')).toBe(`"'=HYPERLINK(""x"",""y"")"`);
+    });
+
+    test("leaves numeric values alone, including negative coordinates", () => {
+      expect(csvCell(-0.1276)).toBe("-0.1276");
+      expect(csvCell("-33.8688")).toBe("-33.8688");
+    });
+
+    test("leaves an E.164 phone number alone", () => {
+      expect(csvCell("+97145776680")).toBe("+97145776680");
+    });
+
+    test("leaves a spaced or dashed international phone alone", () => {
+      expect(csvCell("+44 20 7946 0958")).toBe("+44 20 7946 0958");
+      expect(csvCell("+1 (415) 555-0100")).toBe("+1 (415) 555-0100");
+    });
+
+    test("neutralises the first item of an array", () => {
+      expect(csvCell(["=1+1", "b"])).toBe("'=1+1; b");
+    });
+  });
 });
 
 describe("csvRow", () => {

@@ -552,6 +552,17 @@ export function paginate<T>(
      * jump to.
      */
     cumulative?: boolean;
+    /**
+     * In cumulative mode, the most batches one response may restore — the
+     * window ends at the requested page and drops the oldest batches first.
+     *
+     * Without it, ?page=99999999 clamps to the last page and one anonymous
+     * request renders every match: a single-letter query covers nearly the
+     * whole corpus, which makes the page both a Lambda cost sink and a one-shot
+     * bulk export. A reader who really scrolled that far loses only the rows
+     * far above their restored position.
+     */
+    maxBatches?: number;
   },
 ): PageSlice<T> {
   const total = items.length;
@@ -565,7 +576,10 @@ export function paginate<T>(
 
   // `page` keeps meaning the batch in both modes, because the client resumes
   // counting from it — reporting 1 here would re-request rows already on screen.
-  const start = options?.cumulative ? 0 : (current - 1) * size;
+  const window = Math.max(1, Math.floor(options?.maxBatches ?? Infinity));
+  const start = options?.cumulative
+    ? Math.max(0, current - window) * size
+    : (current - 1) * size;
   const end = current * size;
   const slice = items.slice(start, end);
 

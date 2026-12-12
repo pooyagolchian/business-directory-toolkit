@@ -28,6 +28,14 @@ import { rankPrior } from "./rows";
  */
 export const PAGE_SIZE = 50;
 
+/**
+ * The most batches a reload of /search restores — 250 rows.
+ *
+ * Far more than anyone scrolls before sharing a link, and small enough that
+ * ?page=99999999 on a one-letter query cannot render the whole corpus.
+ */
+export const MAX_RESTORED_BATCHES = 5;
+
 export interface SearchView {
   query: string;
   filter: BusinessFilter;
@@ -85,6 +93,7 @@ export function searchView(
     PAGE_SIZE,
     {
       cumulative: options?.cumulative ?? false,
+      maxBatches: MAX_RESTORED_BATCHES,
     },
   );
 

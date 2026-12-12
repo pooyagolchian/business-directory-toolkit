@@ -494,6 +494,21 @@ describe("paginate", () => {
     expect(slice).toMatchObject({ page: 2, pages: 3, from: 1, to: 100 });
   });
 
+  test("cumulative mode restores at most maxBatches, ending at the requested page", () => {
+    // Without a cap, ?q=a&page=99999999 clamps to the last page and renders the
+    // whole corpus in one anonymous request — a cost sink and a bulk export.
+    const many = Array.from({ length: 1000 }, (_, i) => i);
+    const slice = paginate(many, 9999, 50, { cumulative: true, maxBatches: 5 });
+    expect(slice.items).toHaveLength(250);
+    expect(slice.items[0]).toBe(750);
+    expect(slice).toMatchObject({ page: 20, pages: 20, from: 751, to: 1000 });
+  });
+
+  test("maxBatches changes nothing while the restore is under the cap", () => {
+    const slice = paginate(items, 3, 50, { cumulative: true, maxBatches: 5 });
+    expect(slice).toMatchObject({ from: 1, to: 125 });
+  });
+
   test("cumulative mode clamps like the paged mode", () => {
     expect(paginate(items, 999, 50, { cumulative: true })).toMatchObject({
       page: 3,

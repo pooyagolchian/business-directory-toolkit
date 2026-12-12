@@ -113,8 +113,18 @@ export default $config({
      * service in between, because a second cold start would land straight in
      * the latency numbers Milestone 2 publishes.
      */
+    // Imported inside run(), as SST requires for anything beyond its own types.
+    const { EDGE_BLOCK_INJECTION } =
+      await import("./packages/web/lib/edge-block");
+
     const web = new sst.aws.Nextjs("Web", {
       path: "packages/web",
+      /**
+       * Scrapers are turned away at the edge, before the server Lambda, the
+       * revalidation queue or the cache bucket see them. Who and why is in
+       * packages/web/lib/edge-block.ts and ADR 0017.
+       */
+      edge: { viewerRequest: { injection: EDGE_BLOCK_INJECTION } },
       domain: {
         name:
           $app.stage === "production"

@@ -12,10 +12,11 @@ const run = new Function("event", EDGE_BLOCK_INJECTION) as (
   event: unknown,
 ) => { statusCode: number } | undefined;
 
-function event(ip: string, userAgent?: string) {
+function event(ip: string, userAgent?: string, uri = "/business/x") {
   return {
     viewer: { ip },
     request: {
+      uri,
       headers:
         userAgent === undefined ? {} : { "user-agent": { value: userAgent } },
     },
@@ -59,6 +60,18 @@ describe("edge bot block", () => {
         ),
       ),
     ).toBeUndefined();
+  });
+
+  test("always serves /robots.txt, so a blocked crawler can read its Disallow", () => {
+    // RFC 9309: a 4xx on robots.txt means "no restrictions", so blocking it
+    // would tell meta-webindexer to keep crawling and keep costing edge requests.
+    const ua = "meta-webindexer/1.1";
+    expect(run(event("57.141.16.52", ua, "/robots.txt"))).toBeUndefined();
+    expect(run(event("43.172.10.20", CHROME, "/robots.txt"))).toBeUndefined();
+  });
+
+  test("unwraps an IPv4-mapped IPv6 address before matching the range", () => {
+    expect(run(event("::ffff:43.172.1.1", CHROME))?.statusCode).toBe(403);
   });
 
   test("ignores IPv6 viewers rather than misparsing them", () => {

@@ -21,18 +21,30 @@
  *
  * A request with no user agent is never blocked on that basis. The site's own
  * ISR revalidation sends none.
+ *
+ * Native IPv6 is not matched: Tencent's v6 ranges were absent from the sample,
+ * so a scraper that switches address family gets through (ADR 0017, "Bad").
+ *
+ * This list describes the reference deployment's traffic, not anyone else's,
+ * so sst.config.ts injects it only there. A fork turns it on deliberately.
  */
 export const EDGE_BLOCK_INJECTION = `
-  var blockIp = (event.viewer && event.viewer.ip) || "";
-  var blockOctets = blockIp.split(".");
-  if (blockOctets.length === 4 && blockOctets[0] === "43") {
-    var blockSecond = parseInt(blockOctets[1], 10);
-    if (blockSecond >= 160 && blockSecond <= 175) {
+  // robots.txt is always served. RFC 9309 reads a 4xx on it as "no
+  // restrictions", so blocking it would hide the very Disallow that is meant
+  // to take a named crawler off the edge for good.
+  if (event.request.uri !== "/robots.txt") {
+    // An IPv4-mapped IPv6 viewer (::ffff:43.172.1.1) is the same address.
+    var blockIp = ((event.viewer && event.viewer.ip) || "").replace(/^::ffff:/i, "");
+    var blockOctets = blockIp.split(".");
+    if (blockOctets.length === 4 && blockOctets[0] === "43") {
+      var blockSecond = parseInt(blockOctets[1], 10);
+      if (blockSecond >= 160 && blockSecond <= 175) {
+        return { statusCode: 403, statusDescription: "Forbidden" };
+      }
+    }
+    var blockUa = event.request.headers["user-agent"];
+    if (blockUa && /meta-webindexer/i.test(blockUa.value)) {
       return { statusCode: 403, statusDescription: "Forbidden" };
     }
-  }
-  var blockUa = event.request.headers["user-agent"];
-  if (blockUa && /meta-webindexer/i.test(blockUa.value)) {
-    return { statusCode: 403, statusDescription: "Forbidden" };
   }
 `;

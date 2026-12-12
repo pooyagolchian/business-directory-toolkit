@@ -108,15 +108,25 @@ export default $config({
       environment: { RAW_BUCKET: rawArchive.name },
     });
 
+    // Imported inside run(), as SST requires for anything beyond its own types.
+    const { EDGE_BLOCK_INJECTION } =
+      await import("./packages/web/lib/edge-block");
+
+    /**
+     * The block list was read off the reference deployment's own access logs,
+     * so it applies there by default and nowhere else: a fork for another city
+     * must not 403 a cloud provider's visitors on a rule it never chose.
+     * DIRECTORY_EDGE_BLOCK=on|off overrides it either way.
+     */
+    const edgeBlock = process.env.DIRECTORY_EDGE_BLOCK
+      ? process.env.DIRECTORY_EDGE_BLOCK === "on"
+      : $app.stage === "production" && !process.env.DIRECTORY_SITE_URL;
+
     /**
      * The site. Server Components read DynamoDB directly — there is no API
      * service in between, because a second cold start would land straight in
      * the latency numbers Milestone 2 publishes.
      */
-    // Imported inside run(), as SST requires for anything beyond its own types.
-    const { EDGE_BLOCK_INJECTION } =
-      await import("./packages/web/lib/edge-block");
-
     const web = new sst.aws.Nextjs("Web", {
       path: "packages/web",
       /**
@@ -124,7 +134,17 @@ export default $config({
        * revalidation queue or the cache bucket see them. Who and why is in
        * packages/web/lib/edge-block.ts and ADR 0017.
        */
-      edge: { viewerRequest: { injection: EDGE_BLOCK_INJECTION } },
+      ...(edgeBlock && {
+        edge: { viewerRequest: { injection: EDGE_BLOCK_INJECTION } },
+      }),
+      /**
+       * Pages are cached for a year with no timed revalidation (ADR 0017), so
+       * the deploy's invalidation is the only thing that takes a removed
+       * business off the edge. SST defaults to not waiting for it; waiting
+       * makes a stalled invalidation fail the deploy instead of passing it
+       * silently while TAKEDOWN.md's promise quietly lapses.
+       */
+      invalidation: { paths: "all", wait: true },
       domain: {
         name:
           $app.stage === "production"

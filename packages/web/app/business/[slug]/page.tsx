@@ -122,8 +122,8 @@ export async function generateStaticParams() {
 export const dynamicParams = true;
 // Rendered once per deploy, then served from cache. The dataset is bundled at
 // build (ADR 0009) and takedowns apply at load (ADR 0007), so a timed
-// revalidation can only re-render identical HTML. It cost ~40k self-requests a
-// day before this (ADR 0017).
+// revalidation can only re-render identical HTML. It was 24% of all requests
+// before this (ADR 0017).
 export const revalidate = false;
 
 export async function generateMetadata({

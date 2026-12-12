@@ -78,8 +78,17 @@ function, and render the four dynamic page routes once per deploy.**
   deploy invalidates CloudFront.** That includes a takedown. Pages are cached at
   the edge with `s-maxage=31536000`, so a deploy whose invalidation silently fails
   keeps serving a removed business. Before this change, the daily revalidation
-  would have healed that within a day. After every production deploy, check
-  that the invalidation actually ran.
+  would have healed that within a day. The site therefore sets
+  `invalidation: { paths: "all", wait: true }`, so a stalled invalidation fails
+  the deploy rather than passing it silently.
+- **Native IPv6 is not matched.** IPv4-mapped addresses (`::ffff:43.x`) are
+  unwrapped, but Tencent's IPv6 ranges were absent from the sample, so a scraper
+  that switches address family gets through.
+- **The list is this deployment's, not the toolkit's.** It is injected only on
+  the reference production stage (no `DIRECTORY_SITE_URL` set). A fork opts in
+  with `DIRECTORY_EDGE_BLOCK=on`, ideally with a list drawn from its own logs.
+  `/robots.txt` is always served, because RFC 9309 reads a 4xx there as "no
+  restrictions" and the Disallow would never reach the crawler it names.
 - **The `?_rsc=` 404s are still unexplained.** Real browsers get them as well as
   the scraper, which points to a compatibility problem between Next 16.4 and
   SST 4.17.2's adapter, not anything bot-related. Blocking the scraper hides most

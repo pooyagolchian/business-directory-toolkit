@@ -67,7 +67,8 @@ export function searchView(
      *
      * The page renders cumulatively, because ?page=3 now means "the 150 rows
      * the reader had scrolled past" — reloading a shared link has to restore
-     * all of them. The append endpoint renders a single batch, because that is
+     * them, up to MAX_RESTORED_BATCHES. The append endpoint renders a single
+     * batch, because that is
      * exactly what it is adding to the bottom of a list already on screen.
      */
     cumulative?: boolean;

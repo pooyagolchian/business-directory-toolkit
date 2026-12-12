@@ -31,6 +31,10 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: ${{ inputs.stage }}
+    # The trust policy matches on environment, not ref, so the "main only"
+    # promise has to be enforced somewhere in this file too — environment
+    # branch rules live in repo settings and are easy to lose in a fork.
+    if: github.ref == 'refs/heads/main'
     steps:
       # Pinned to commit SHAs rather than tags — see the note in ci.yml. It
       # matters more here than there: this job holds an OIDC token that can
@@ -44,6 +48,7 @@ jobs:
         env:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           DATASET: ${{ vars.DATASET_S3_URI }}
+          STAGE: ${{ inputs.stage }}
         run: |
           missing=0
           if [ -z "$ROLE" ]; then
@@ -52,7 +57,7 @@ jobs:
             echo "  and this environment (the job sets environment:, so GitHub"
             echo "  issues an environment subject, never a ref subject):"
             echo "    token.actions.githubusercontent.com:sub ="
-            echo "      repo:${{ github.repository }}:environment:<stage>"
+            echo "      repo:${{ github.repository }}:environment:$STAGE"
             echo "  then: gh variable set AWS_DEPLOY_ROLE_ARN --body <role-arn>"
             missing=1
           fi

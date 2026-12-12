@@ -504,6 +504,15 @@ describe("paginate", () => {
     expect(slice).toMatchObject({ page: 20, pages: 20, from: 751, to: 1000 });
   });
 
+  test("a non-numeric maxBatches fails closed to one batch, not open", () => {
+    const many = Array.from({ length: 1000 }, (_, i) => i);
+    const slice = paginate(many, 20, 50, {
+      cumulative: true,
+      maxBatches: Number.NaN,
+    });
+    expect(slice).toMatchObject({ from: 951, to: 1000 });
+  });
+
   test("maxBatches changes nothing while the restore is under the cap", () => {
     const slice = paginate(items, 3, 50, { cumulative: true, maxBatches: 5 });
     expect(slice).toMatchObject({ from: 1, to: 125 });

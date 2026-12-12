@@ -44,10 +44,12 @@ export const BUSINESS_COLUMNS = [
 const FORMULA_START = /^[=+\-@\t\r]/;
 
 /**
- * A bare number can carry no payload. Exempting it keeps negative coordinates
- * and E.164 phones (`+97145776680`) readable instead of prefixing them with `'`.
+ * A bare number or a phone number can carry no payload — digits, spaces and
+ * `( ) . -` cannot call a function. Exempting them keeps negative coordinates
+ * and international phones (`+44 20 7946 0958`) free of a visible `'`, which
+ * Excel shows literally when it opens a CSV.
  */
-const PLAIN_NUMBER = /^[+-]?\d+(\.\d+)?$/;
+const PLAIN_NUMBER = /^[+-]?[\d\s().-]*\d[\d\s().-]*$/;
 
 /**
  * RFC 4180 quoting, plus formula neutralisation (OWASP's leading `'`).

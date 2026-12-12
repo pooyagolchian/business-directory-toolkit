@@ -576,7 +576,15 @@ export function paginate<T>(
 
   // `page` keeps meaning the batch in both modes, because the client resumes
   // counting from it — reporting 1 here would re-request rows already on screen.
-  const window = Math.max(1, Math.floor(options?.maxBatches ?? Infinity));
+  // Guarded like `page`: a NaN here would make slice() start at 0 and restore
+  // everything, so a bad value must fail closed to one batch, never open.
+  const cap = options?.maxBatches;
+  const window =
+    cap === undefined
+      ? Infinity
+      : Number.isFinite(cap)
+        ? Math.max(1, Math.floor(cap))
+        : 1;
   const start = options?.cumulative
     ? Math.max(0, current - window) * size
     : (current - 1) * size;

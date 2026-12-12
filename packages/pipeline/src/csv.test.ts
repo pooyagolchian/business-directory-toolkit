@@ -52,6 +52,11 @@ describe("csvCell", () => {
       expect(csvCell("+97145776680")).toBe("+97145776680");
     });
 
+    test("leaves a spaced or dashed international phone alone", () => {
+      expect(csvCell("+44 20 7946 0958")).toBe("+44 20 7946 0958");
+      expect(csvCell("+1 (415) 555-0100")).toBe("+1 (415) 555-0100");
+    });
+
     test("neutralises the first item of an array", () => {
       expect(csvCell(["=1+1", "b"])).toBe("'=1+1; b");
     });

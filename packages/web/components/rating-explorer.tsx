@@ -56,8 +56,9 @@ const M_TIP_W = 168;
 const M_TIP_H = 42;
 
 /**
- * The five steps, ordered. Index 0 is "none", which is deliberately not part of
- * the green ramp — no businesses at all is a different statement from a few.
+ * The five steps, ordered. Index 0 is "none": it is never handed out by the
+ * quantile scale below and its cells print no count, because no businesses at
+ * all is a different statement from a few.
  */
 const LEVELS = [
   "var(--chart-level-0)",
@@ -67,8 +68,13 @@ const LEVELS = [
   "var(--chart-level-4)",
 ] as const;
 
-/** Steps 3 and 4 are dark enough that ink on them fails contrast. */
-const INK_ON = new Set([0, 1, 2]);
+/**
+ * Which steps take ink-900 text rather than white. The grey ramp moves the
+ * crossover: on step 2 (ink-500) ink-900 manages 4.0:1 and white 4.65:1, so
+ * only white clears WCAG AA for 12px type there. Steps 0 and 1 are pale enough
+ * that ink is the legible choice (8.8:1 on ink-300).
+ */
+const INK_ON = new Set([0, 1]);
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(v, lo), hi);
@@ -173,8 +179,8 @@ function Heatmap({ slice, columns }: { slice: ChartSlice; columns: number[] }) {
                   />
                   {/* The count is printed, not hidden behind the pointer. It
                       also means the grid never relies on colour alone, which
-                      matters because GitHub's palest step does not clear 3:1
-                      against paper. */}
+                      matters because the palest non-empty step (ink-300) does
+                      not clear 3:1 against paper. */}
                   {count > 0 && (
                     <text
                       x={x + cellW / 2}
@@ -467,7 +473,8 @@ function FilterRow({
 function Numbers({ slice }: { slice: ChartSlice }) {
   return (
     <details className="mt-8 border-t border-[var(--rule)] pt-4">
-      <summary className="label cursor-pointer text-[var(--muted)] hover:text-[var(--fg)]">
+      {/* py-1 takes the 15px label line to a 24px target (WCAG 2.5.8). */}
+      <summary className="label cursor-pointer py-1 text-[var(--muted)] hover:text-[var(--fg)]">
         Show the numbers
       </summary>
 

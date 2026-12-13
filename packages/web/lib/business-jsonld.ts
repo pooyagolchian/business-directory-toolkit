@@ -2,6 +2,7 @@ import {
   ACCESSIBILITY_LABELS,
   canonicalAmenity,
   canonicalWebsite,
+  mapsUrl,
   openingHoursSpecification,
   paymentLabels,
   schemaTypeFor,
@@ -41,14 +42,58 @@ function deslugify(slug: string): string {
  * cannot see is the structured-data violation this page otherwise avoids by
  * leaving aggregateRating out. Two derivations would be two chances to drift.
  */
+/**
+ * Whether a website URL is really a phone number.
+ *
+ * 75 "websites" in the Dubai corpus are wa.me or api.whatsapp.com links, and
+ * each one spells out a mobile — usually the very number publicPhone hides.
+ * Printed as an href and as JSON-LD `url`, it published that number to every
+ * crawler. A WhatsApp link with no number in it (wa.me/message/…) is a real
+ * channel and stays. Any other URL containing the business's own number (one
+ * t.me handle does) is caught by the last seven digits of each of its numbers
+ * — the subscriber part, which survives every way of writing the prefix.
+ */
+function websiteCarriesNumber(url: string, business: Business): boolean {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(url);
+  } catch {
+    decoded = url;
+  }
+  const digits = decoded.replace(/[\s\-+.()]/g, "");
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    // Unparseable: only the own-number check below applies.
+  }
+  const whatsapp =
+    host === "wa.me" ||
+    host === "whatsapp.com" ||
+    host.endsWith(".whatsapp.com");
+  if (whatsapp && /\d{7,}/.test(digits)) return true;
+  return [business.phoneE164, business.whatsappE164].some(
+    (e164) => e164 !== undefined && digits.includes(e164.slice(-7)),
+  );
+}
+
 export interface BusinessFacts {
   website: string | undefined;
+  /**
+   * True when the listing has a website the page will not print because it
+   * carries a phone number, so the Website cell can say so rather than claim
+   * "Not listed".
+   */
+  websiteWithheld: boolean;
   accessibility: string[];
   payments: string[];
   services: string[];
 }
 
 export function businessFacts(business: Business): BusinessFacts {
+  const cleaned = canonicalWebsite(business.website);
+  const withheld =
+    cleaned !== undefined && websiteCarriesNumber(cleaned, business);
   return {
     /**
      * The business's own site, with tracking parameters stripped.
@@ -63,7 +108,8 @@ export function businessFacts(business: Business): BusinessFacts {
      * Both were re-measured against the corpus rather than carried over from the
      * note that first raised this.
      */
-    website: canonicalWebsite(business.website),
+    website: withheld ? undefined : cleaned,
+    websiteWithheld: withheld,
 
     /**
      * Accessibility features this listing reports on Google.
@@ -177,10 +223,15 @@ export function businessJsonLd(
     // The neighbourhood, stated as what it is: a place this business sits
     // inside. Assigned from coordinates rather than from the query that found
     // it — 52% of provenance assignments were measured wrong (ADR 0011).
-    containedInPlace: {
-      "@type": "Place",
-      name: place.areaName,
-    },
+    //
+    // A service-area business has no premises, so it sits inside nothing: its
+    // `area` is a leftover of the crawl tile, derived from coordinates the
+    // override removed. It states the city it covers instead — areaServed is
+    // schema.org's field for exactly that, and the city is the one claim its
+    // own contact page makes ("all areas in Dubai").
+    ...(business.serviceArea === undefined
+      ? { containedInPlace: { "@type": "Place", name: place.areaName } }
+      : { areaServed: { "@type": "City", name: place.city } }),
     // Google's own record of this business. placeId is required on every
     // record, so this is the one external identifier that always resolves, and
     // it is what lets an entity resolver join our node to theirs instead of
@@ -188,7 +239,15 @@ export function businessJsonLd(
     sameAs: [
       `https://www.google.com/maps/place/?q=place_id:${business.placeId}`,
     ],
-    ...(business.phoneE164 && { telephone: business.phoneE164 }),
+    // Built by the same helper as the page's "Open in Maps" link, so wherever
+    // both appear they open the same listing. It is keyed on placeId, which
+    // every record has, so it does not wait on an address the way the visible
+    // link does. Absent for a service-area business: there is no place to map.
+    ...(business.serviceArea === undefined && { hasMap: mapsUrl(business) }),
+    // No `telephone`, not even for a published landline. Structured data is
+    // the part of a page a crawler is invited to read, so a number here is
+    // harvested by design; the page reveals it on a click instead. The SEO
+    // cost is weighed in ADR 0009's 2026-12-13 amendment.
     ...(website && { url: website }),
     ...(business.lat !== undefined &&
       business.lng !== undefined && {

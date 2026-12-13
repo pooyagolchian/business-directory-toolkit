@@ -48,10 +48,9 @@ in draw.io to edit it, and save it back as the same file.
 - **You bring your own SearchApi key.** The repository ships the machine, never
   the dataset ([ADR 0002](docs/adr/0002-do-not-redistribute-the-dataset.md)).
 
-[directory.pooyagolchian.com](https://directory.pooyagolchian.com) is the
-reference deployment, not the product
-([ADR 0005](docs/adr/0005-toolkit-not-directory.md)). It is written up at
-[pooyagolchian.com](https://pooyagolchian.com).
+The toolkit is the product, not any one deployment
+([ADR 0005](docs/adr/0005-toolkit-not-directory.md)). The original Dubai
+reference deployment is offline.
 
 ## Quickstart
 
@@ -131,8 +130,10 @@ Why tiling exists, and how to predict your own city before you spend:
 
 This repository does not redistribute any crawled dataset. You crawl your own
 city with your own key, and `data/raw/` and `data/out/` are git-ignored, with CI
-failing the build if either appears. Only business listings are collected, never
-residential numbers or personal data. Removal requests are honoured
+failing the build if either appears. Only business listings are collected. We don't collect
+residential numbers or private individuals' data, but a sole trader's business
+mobile can be personal data; see the Privacy Policy
+([source](packages/web/content/legal/privacy.md)). Removal requests are honoured
 ([TAKEDOWN.md](TAKEDOWN.md)): suppression runs on the load path, so a removed
 `place_id` stays removed when the dataset is rebuilt. The reasoning is in
 [ADR 0002](docs/adr/0002-do-not-redistribute-the-dataset.md) and

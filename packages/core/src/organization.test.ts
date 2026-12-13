@@ -18,7 +18,7 @@ const FORK = {
 } as const;
 
 const SITE = {
-  siteUrl: "https://directory.pooyagolchian.com",
+  siteUrl: "https://directory.example.com",
   siteName: "Directory from Scratch",
   description: "A business directory for Dubai, built in public.",
   repoUrl: "https://github.com/pooyagolchian/business-directory-toolkit",

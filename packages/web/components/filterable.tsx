@@ -22,7 +22,7 @@ export interface ListRow {
   /** Formatted for display. */
   rating?: string;
   reviews?: string;
-  phone?: string;
+  // No `phone`, on purpose: rows are serialised into the page (lib/rows.ts).
   /** Raw values, for sorting and filtering — "1,204" sorts before "89". */
   ratingValue?: number;
   reviewsValue?: number;
@@ -133,12 +133,19 @@ function FilterField({
   onChange,
   placeholder,
   count,
+  of,
   noun,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
   count: number;
+  /**
+   * The size of the set being filtered. When given, a narrowed count reads
+   * "7 of 120 shown" — a bare "7 shown" under a heading that says 1,224 left a
+   * screen-reader user to guess what the 7 were out of.
+   */
+  of?: number;
   noun: string;
 }) {
   return (
@@ -153,6 +160,9 @@ function FilterField({
           type="search"
           value={value}
           placeholder={placeholder}
+          // The placeholder is the only visible label, and it disappears on
+          // the first keystroke; this one does not.
+          aria-label={placeholder}
           onChange={(e) => onChange(e.target.value)}
           className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-[var(--muted)]"
         />
@@ -171,10 +181,21 @@ function FilterField({
         aria-live="polite"
         className="tabular label shrink-0 text-[var(--muted)]"
       >
-        {count.toLocaleString()} {noun}
+        {of !== undefined && count !== of
+          ? `${count.toLocaleString()} of ${of.toLocaleString()} ${noun}`
+          : `${count.toLocaleString()} ${noun}`}
       </p>
     </div>
   );
+}
+
+/** A browse page the empty state can offer, e.g. "Clinics in Al Satwa". */
+export interface FacetLink {
+  label: string;
+  href: string;
+  count: number;
+  /** What a filter word is compared with. Defaults to `label`. */
+  match?: string;
 }
 
 /**
@@ -184,17 +205,36 @@ function FilterField({
  * directory. The placeholder says "Filter" rather than "Search" for that
  * reason: a control that silently searches a subset is worse than no control,
  * and the empty state offers the real search as the way out.
+ *
+ * On a hub that renders 120 of 1,224, the commonest way to filter to nothing is
+ * to type a category or neighbourhood the page has a whole page for — "clinic"
+ * on /area/al-satwa, where the 120 best-ranked rows hold few clinics and
+ * /area/al-satwa/clinics holds 68. `facetLinks` lets the empty state point
+ * there instead of only at the generic search.
  */
 export function FilterableBusinessList({
   rows,
   noun = "results",
   placeholder = "Filter these results",
   searchAllHref,
+  heading,
+  intro,
+  facetLinks = [],
 }: {
   rows: ListRow[];
   noun?: string;
   placeholder?: string;
   searchAllHref?: string;
+  /**
+   * Render the list's own h2, which has to live here because its text follows
+   * the sort: "Top rated" only when the list is sorted by rating, "Listings"
+   * otherwise. "sr-only" is for a page whose h1 already says what the list is,
+   * and which would otherwise jump from h1 straight to the rows' h3s.
+   */
+  heading?: "visible" | "sr-only";
+  /** Under a visible heading, above the filter field. */
+  intro?: React.ReactNode;
+  facetLinks?: FacetLink[];
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("rank");
@@ -206,7 +246,9 @@ export function FilterableBusinessList({
       if (minRating > 0 && (r.ratingValue ?? 0) < minRating) return false;
       if (!needle) return true;
       return fold(
-        `${r.title} ${r.meta} ${r.detail ?? ""} ${r.phone ?? ""}`,
+        // Not the phone: typing a number to find whose it is is the reverse
+        // lookup search no longer offers (lib/data.ts).
+        `${r.title} ${r.meta} ${r.detail ?? ""}`,
       ).includes(needle);
     });
     // Copy before sorting: `rows` is a server-rendered prop and must not be
@@ -214,13 +256,43 @@ export function FilterableBusinessList({
     return [...matched].sort(SORTS[sort].compare);
   }, [rows, query, sort, minRating]);
 
+  // Any typed word of three letters or more that a link's label contains.
+  // Deliberately loose: this list only appears once nothing on the page
+  // matched, so an extra suggestion costs nothing and a missing one strands
+  // the reader.
+  const suggested = useMemo(() => {
+    const words = fold(query)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w.length >= 3);
+    if (words.length === 0) return [];
+    return facetLinks.filter((link) => {
+      const target = fold(link.match ?? link.label);
+      return words.some((w) => target.includes(w));
+    });
+  }, [facetLinks, query]);
+
+  const title = sort === "rating" ? "Top rated" : "Listings";
+
   return (
     <div>
+      {heading === "visible" && (
+        <>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl">
+            {title}
+          </h2>
+          {intro && (
+            <div className="mt-2 mb-5 text-sm text-[var(--muted)]">{intro}</div>
+          )}
+        </>
+      )}
+      {heading === "sr-only" && <h2 className="sr-only">{title}</h2>}
+
       <FilterField
         value={query}
         onChange={setQuery}
         placeholder={placeholder}
         count={filtered.length}
+        of={rows.length}
         noun={noun}
       />
 
@@ -238,10 +310,28 @@ export function FilterableBusinessList({
               ? `Nothing on this page is rated ${minRating.toFixed(1)} or above.`
               : `Nothing on this page matches “${query}”.`}
           </p>
+          {suggested.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-x-5 sm:gap-y-1">
+              {suggested.map((link) => (
+                <li key={link.href} className="flex items-baseline gap-1.5">
+                  {/* 44px tall on a phone, 24px from `sm`, by padding. */}
+                  <Link
+                    href={link.href}
+                    className="inline-block py-2.5 underline underline-offset-4 hover:opacity-60 sm:py-0"
+                  >
+                    {link.label}
+                  </Link>
+                  <span className="tabular text-sm text-[var(--muted)]">
+                    {link.count.toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           {searchAllHref && (
             <Link
               href={searchAllHref}
-              className="mt-3 inline-block underline underline-offset-4"
+              className="mt-3 inline-flex min-h-6 items-center underline underline-offset-4"
             >
               Search the whole directory instead
             </Link>
@@ -284,11 +374,6 @@ export function FilterableBusinessList({
                           ({row.reviews})
                         </span>
                       )}
-                    </p>
-                  )}
-                  {row.phone && (
-                    <p className="tabular mt-1.5 text-sm text-[var(--muted)]">
-                      {row.phone}
                     </p>
                   )}
                 </div>

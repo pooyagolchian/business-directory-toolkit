@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./bidi": "./src/bidi.ts",
+    "./hours": "./src/hours.ts",
     "./pivot": "./src/pivot.ts"
   },
   "scripts": {

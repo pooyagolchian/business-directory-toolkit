@@ -5,7 +5,12 @@ import { FilterableBusinessList } from "@/components/filterable";
 import { byRank, toRow } from "@/lib/rows";
 import { Breadcrumbs, Page } from "@/components/chrome";
 import { Faq } from "@/components/faq";
-import { buildFaq, itemListJsonLd, serializeJsonLd } from "@directory/core";
+import {
+  buildFaq,
+  itemListJsonLd,
+  publicPhone,
+  serializeJsonLd,
+} from "@directory/core";
 import { SITE_URL } from "@/lib/site";
 import {
   areaLabel,
@@ -53,6 +58,15 @@ export async function generateStaticParams() {
   return params.slice(0, 1000);
 }
 
+/**
+ * The area and category links under the list. 44px tall on a phone and 24px
+ * from `sm`, by padding (WCAG 2.5.8): they measured 22px, and on a phone they
+ * wrap into rows a thumb has to pick between. The row gap goes to zero below
+ * `sm` because the padding already separates the rows.
+ */
+const CHIP_LINK =
+  "inline-block py-2.5 underline underline-offset-4 hover:opacity-60 sm:py-0";
+
 export const dynamicParams = true;
 // Rendered once per deploy, then served from cache. The dataset is bundled at
 // build (ADR 0009) and takedowns apply at load (ADR 0007), so a timed
@@ -74,11 +88,11 @@ export async function generateMetadata({
 
   return {
     title: `${facet.label} in ${where}, ${cityName()}`,
-    // "with phone numbers and ratings", not "and opening hours". A list row
-    // renders title, category, area, phone, rating and review count — hours
-    // exist only on the individual listing page, so the old copy promised a
-    // column that has never been there.
-    description: `${count} ${facet.label.toLowerCase()} in ${where}, ${cityName()}, with phone numbers and ratings.`,
+    // "with ratings and addresses" because that is what a list row renders:
+    // title, category, area, address, rating and review count. It used to say
+    // "phone numbers"; rows stopped carrying them on 2026-12-13 (lib/rows.ts),
+    // and a snippet must not promise a column the page does not have.
+    description: `${count} ${facet.label.toLowerCase()} in ${where}, ${cityName()}, with ratings and addresses.`,
     alternates: { canonical: `/area/${area}/${l2}` },
     // A page with almost nothing on it stays reachable but out of the index.
     // This is the single most important guard on a programmatic site.
@@ -101,7 +115,8 @@ export default async function AreaCategoryPage({
   const businesses = byAreaCategory(area, l2);
   if (businesses.length === 0) notFound();
 
-  const withPhone = businesses.filter((b) => b.phoneE164).length;
+  // Published phones only, so the sentence matches the rows below it.
+  const withPhone = businesses.filter((b) => publicPhone(b) !== null).length;
   const rated = businesses.filter((b) => b.rating !== undefined);
   const avgRating =
     rated.length > 0
@@ -185,6 +200,9 @@ export default async function AreaCategoryPage({
         <FilterableBusinessList
           rows={rows}
           noun="shown"
+          // Hidden: the h1 already names the list, but without an h2 the
+          // outline jumped from it straight to the rows' h3s.
+          heading="sr-only"
           placeholder={`Filter ${facet.label.toLowerCase()} in ${areaLabel(area)}`}
           searchAllHref={`/search?q=${encodeURIComponent(facet.label)}`}
         />
@@ -216,13 +234,10 @@ export default async function AreaCategoryPage({
           <h2 className="label text-[var(--muted)]">
             {facet.label} elsewhere in {cityName()}
           </h2>
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5">
+          <ul className="mt-4 flex flex-wrap gap-x-5 sm:gap-y-2.5">
             {alsoIn.map((a) => (
               <li key={a.slug}>
-                <Link
-                  href={`/area/${a.slug}/${l2}`}
-                  className="underline underline-offset-4 hover:opacity-60"
-                >
+                <Link href={`/area/${a.slug}/${l2}`} className={CHIP_LINK}>
                   {a.label}
                 </Link>
               </li>
@@ -236,13 +251,10 @@ export default async function AreaCategoryPage({
           <h2 className="label text-[var(--muted)]">
             Other categories in {areaLabel(area)}
           </h2>
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5">
+          <ul className="mt-4 flex flex-wrap gap-x-5 sm:gap-y-2.5">
             {otherHere.map((c) => (
               <li key={c.slug}>
-                <Link
-                  href={`/area/${area}/${c.slug}`}
-                  className="underline underline-offset-4 hover:opacity-60"
-                >
+                <Link href={`/area/${area}/${c.slug}`} className={CHIP_LINK}>
                   {c.label}
                 </Link>
               </li>

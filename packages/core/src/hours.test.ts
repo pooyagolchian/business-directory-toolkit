@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { openingHoursSpecification } from "./hours";
+import {
+  describeOpenStatus,
+  localTime,
+  openStatus,
+  openingHoursSpecification,
+  weekIsReadable,
+} from "./hours";
+import type { Day } from "./hours";
 
 /**
  * Google Maps renders opening hours for a human reader, and the two characters
@@ -400,5 +407,255 @@ describe("corners the corpus leans on, pinned", () => {
     // an evening it is open.
     expect(monday("9 AM–1 PM, 4–10 PM")).toEqual([]);
     expect(monday("9 AM to 5 PM")).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- open now
+
+/** Every day the same string — the commonest shape in the corpus. */
+function week(value: string): Record<string, string> {
+  return Object.fromEntries(
+    [
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
+      "sunday",
+    ].map((day) => [day, value]),
+  );
+}
+
+const at = (day: Day, hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return { day, minutes: (h ?? 0) * 60 + (m ?? 0) };
+};
+
+describe("openStatus: inside one day", () => {
+  const hours = week("8 AM–9 PM");
+
+  test("open between opening and closing, closing at the close", () => {
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "12:00")), "monday"),
+    ).toBe("Open now · closes 9 PM");
+  });
+
+  test("closed before opening, opening later today", () => {
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "07:59")), "monday"),
+    ).toBe("Closed now · opens 8 AM");
+  });
+
+  test("the closing minute itself is closed", () => {
+    expect(openStatus(hours, at("monday", "21:00"))).toMatchObject({
+      open: false,
+    });
+  });
+
+  test("closed after closing, opening tomorrow", () => {
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "22:00")), "monday"),
+    ).toBe("Closed now · opens tomorrow 8 AM");
+  });
+
+  test("minutes are kept when they are not on the hour", () => {
+    const status = openStatus(week("9:30 AM–10:30 PM"), at("friday", "10:00"));
+    expect(describeOpenStatus(status, "friday")).toBe(
+      "Open now · closes 10:30 PM",
+    );
+  });
+});
+
+describe("openStatus: spans that cross midnight", () => {
+  // The sample from the corpus: 10 AM–1 AM at the weekend, 10 AM–12 AM midweek.
+  const hours = {
+    ...week("10 AM–12 AM"),
+    friday: "10 AM–1 AM",
+    saturday: "10 AM–1 AM",
+  };
+
+  test("still open after midnight on yesterday's span", () => {
+    expect(
+      describeOpenStatus(
+        openStatus(hours, at("saturday", "00:30")),
+        "saturday",
+      ),
+    ).toBe("Open now · closes 1 AM");
+  });
+
+  test("closing at midnight reads 12 AM, not a dropped day", () => {
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "23:00")), "monday"),
+    ).toBe("Open now · closes 12 AM");
+  });
+
+  test("closed in the gap between yesterday's close and today's open", () => {
+    expect(
+      describeOpenStatus(
+        openStatus(hours, at("saturday", "02:00")),
+        "saturday",
+      ),
+    ).toBe("Closed now · opens 10 AM");
+  });
+
+  test("a midnight close does not leak into the next morning", () => {
+    expect(openStatus(hours, at("tuesday", "00:00"))).toMatchObject({
+      open: false,
+    });
+  });
+
+  test("the week wraps: Sunday night is followed by Monday morning", () => {
+    const status = openStatus(
+      { ...week("Closed"), sunday: "6 PM–2 AM" },
+      at("monday", "01:00"),
+    );
+    expect(describeOpenStatus(status, "monday")).toBe("Open now · closes 2 AM");
+  });
+});
+
+describe("openStatus: all day and closed days", () => {
+  test("open around the clock says so rather than a closing time", () => {
+    expect(
+      describeOpenStatus(
+        openStatus(week("Open 24 hours"), at("monday", "03:00")),
+        "monday",
+      ),
+    ).toBe("Open 24 hours");
+  });
+
+  test("a next opening that is not today or tomorrow names the day", () => {
+    const hours = {
+      ...week("9 AM–5 PM"),
+      friday: "Closed",
+      saturday: "Closed",
+    };
+    expect(
+      describeOpenStatus(
+        openStatus(hours, at("thursday", "18:00")),
+        "thursday",
+      ),
+    ).toBe("Closed now · opens Sunday 9 AM");
+  });
+
+  test("open one day a week: after closing, the next opening is next week's", () => {
+    // The search wraps round to today's weekday. Without the offset it would
+    // read as later today — "opens 9 AM" for an opening seven days off.
+    const hours = { ...week("Closed"), monday: "9 AM–5 PM" };
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "18:00")), "monday"),
+    ).toBe("Closed now · opens next Monday 9 AM");
+  });
+
+  test("closed all week makes no promise of reopening", () => {
+    expect(
+      describeOpenStatus(
+        openStatus(week("Closed"), at("monday", "12:00")),
+        "monday",
+      ),
+    ).toBe("Closed now");
+  });
+
+  test("a split shift is read whole: open, then closed between, then open", () => {
+    const hours = week("9 AM–1 PM, 4–10 PM");
+    expect(openStatus(hours, at("monday", "12:00"))).toMatchObject({
+      open: true,
+    });
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "14:00")), "monday"),
+    ).toBe("Closed now · opens 4 PM");
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "17:00")), "monday"),
+    ).toBe("Open now · closes 10 PM");
+  });
+});
+
+describe("openStatus: refusing to guess", () => {
+  // A visible "Open now" is a claim someone acts on by travelling. Where the
+  // source cannot back it, the page says nothing.
+  test("no hours at all makes no claim", () => {
+    expect(openStatus(undefined, at("monday", "12:00"))).toBeNull();
+    expect(openStatus({}, at("monday", "12:00"))).toBeNull();
+  });
+
+  test("an unreadable today makes no claim — it is not the same as Closed", () => {
+    expect(
+      openStatus(
+        { ...week("8 AM–9 PM"), monday: "9 AM to 5 PM" },
+        at("monday", "12:00"),
+      ),
+    ).toBeNull();
+  });
+
+  test("an unreadable yesterday makes no claim either, since it may run past midnight", () => {
+    expect(
+      openStatus(
+        { ...week("8 AM–9 PM"), sunday: "ask" },
+        at("monday", "00:30"),
+      ),
+    ).toBeNull();
+  });
+
+  test("a missing day is unknown, not closed", () => {
+    expect(
+      openStatus({ tuesday: "8 AM–9 PM" }, at("monday", "12:00")),
+    ).toBeNull();
+  });
+
+  test("an unreadable day before the next opening stops the search", () => {
+    const hours = { ...week("9 AM–5 PM"), tuesday: "by appointment" };
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "18:00")), "monday"),
+    ).toBe("Closed now");
+  });
+
+  test("a Closed today is a known answer, and still finds the next opening", () => {
+    const hours = { ...week("9 AM–5 PM"), monday: "Closed" };
+    expect(
+      describeOpenStatus(openStatus(hours, at("monday", "10:00")), "monday"),
+    ).toBe("Closed now · opens tomorrow 9 AM");
+  });
+
+  test("leaves the schema.org output alone", () => {
+    // The status reads split shifts; the markup still refuses them, because a
+    // single OpeningHoursSpecification per day cannot say "closed for lunch".
+    expect(openingHoursSpecification({ monday: "9 AM–1 PM, 4–10 PM" })).toEqual(
+      [],
+    );
+  });
+});
+
+describe("localTime: the city's clock, not the server's", () => {
+  test("reads the weekday and minute in the given zone", () => {
+    // 2026-12-13 is a Sunday. 20:30 UTC is 00:30 Monday in Dubai (UTC+4).
+    expect(localTime(new Date("2026-12-13T20:30:00Z"), "Asia/Dubai")).toEqual({
+      day: "monday",
+      minutes: 30,
+    });
+    expect(localTime(new Date("2026-12-13T20:30:00Z"), "UTC")).toEqual({
+      day: "sunday",
+      minutes: 20 * 60 + 30,
+    });
+  });
+
+  test("midnight is minute zero, not 24:00", () => {
+    expect(localTime(new Date("2026-12-13T20:00:00Z"), "Asia/Dubai")).toEqual({
+      day: "monday",
+      minutes: 0,
+    });
+  });
+});
+
+describe("weekIsReadable: whether a status can ever be given", () => {
+  test("true when every day is a known span or Closed", () => {
+    expect(weekIsReadable({ ...week("8 AM–9 PM"), friday: "Closed" })).toBe(
+      true,
+    );
+  });
+
+  test("false when any day is missing or unreadable", () => {
+    expect(weekIsReadable({ ...week("8 AM–9 PM"), friday: "ask" })).toBe(false);
+    expect(weekIsReadable({ monday: "8 AM–9 PM" })).toBe(false);
+    expect(weekIsReadable(undefined)).toBe(false);
   });
 });

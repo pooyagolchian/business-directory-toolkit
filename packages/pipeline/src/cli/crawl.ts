@@ -14,6 +14,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCrawl } from "../fetch";
 import { buildCrawlPlan, loadCity } from "../plan";
+import { RUN_MANIFEST, rawRecordsFile, runManifest } from "../raw-records";
 import { createSearchApiClient } from "../searchapi";
 
 const argv = process.argv.slice(2);
@@ -91,11 +92,21 @@ const client = createSearchApiClient(apiKey);
 
 console.log(`Run ${runId} starting…\n`);
 
+// Before the first request, so a crawl that dies halfway still leaves an
+// archive `load --from-archive` can attribute to the right city. Tile ids
+// repeat across cities; the path alone cannot say which one this run was.
+mkdirSync(`${rawDir}${runId}`, { recursive: true });
+writeFileSync(
+  `${rawDir}${runId}/${RUN_MANIFEST}`,
+  JSON.stringify(runManifest(city.id)),
+);
+
 const outcome = await runCrawl(plan.jobs, client, {
   budget,
   // ADR 0005: nothing downstream hard-codes a city, and that includes the
   // country the engine searches from.
   gl: city.countryCode.toLowerCase(),
+  cityId: city.id,
   onProgress: (issued, cap) => {
     if (issued % 25 === 0) {
       process.stdout.write(`  ${issued}/${cap} requests\r`);
@@ -111,9 +122,11 @@ const outcome = await runCrawl(plan.jobs, client, {
   },
 });
 
+// One file per city, so crawling Sharjah never overwrites Dubai's records.
+const recordsFile = rawRecordsFile(city.id);
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
-  `${outDir}raw-records.json`,
+  `${outDir}${recordsFile}`,
   JSON.stringify(outcome.records, null, 2),
 );
 
@@ -132,9 +145,9 @@ Errors             ${outcome.errors.length}
 Stopped on budget  ${outcome.stoppedOnBudget ? "YES — widen --budget for full depth" : "no"}
 
 Raw archived to    data/raw/${runId}/
-Records written to data/out/raw-records.json
+Records written to data/out/${recordsFile}
 
-Next: pnpm classify
+Next: pnpm classify, then pnpm load --cities ${city.id} --carry-over <published businesses.json>
 `);
 
 if (outcome.errors.length > 0) {

@@ -1,12 +1,20 @@
-export { normalizePhone } from "./phone";
+export { formatInternational, normalizePhone } from "./phone";
 export type { NormalizedPhone, PhoneType } from "./phone";
 
 export { buildSlugIndex, resolveSlug, toSlug } from "./slug";
 export type { ResolvedSlug, SlugIndex } from "./slug";
 
-export { isInCity, parseCityConfig, verificationState } from "./city";
+export {
+  assignCity,
+  cityForRecord,
+  isInCity,
+  placeRecord,
+  parseCityConfig,
+  verificationState,
+} from "./city";
 
-export { nearestTile } from "./nearest";
+export { nearestTile, nearestTileMatch } from "./nearest";
+export type { Placement } from "./city";
 
 export {
   DENSITY_MEASUREMENT_RADIUS_KM,
@@ -65,6 +73,11 @@ export {
 export { SCHEMA_TYPE_BY_LABEL, schemaTypeFor } from "./schema-type";
 
 export { canonicalWebsite } from "./website";
+
+export { mapsUrl } from "./maps-url";
+
+export { publicPhone } from "./public-phone";
+export type { PublicPhone, PublicPhoneInput } from "./public-phone";
 
 export { breadcrumbJsonLd } from "./breadcrumbs";
 export type { BreadcrumbList, Crumb } from "./breadcrumbs";
@@ -177,12 +190,33 @@ export { dropSuppressed, parseSuppressionList } from "./suppression";
 export type { Identifiable, SuppressionResult } from "./suppression";
 
 export {
+  SHARED_HOSTS,
+  isSharedHost,
+  SOURCE_KINDS,
+  applyOverrides,
+  parseOverrides,
+} from "./overrides";
+export type {
+  Override,
+  OverrideChange,
+  OverrideResult,
+  ParseOverridesOptions,
+  SourceKind,
+} from "./overrides";
+
+export { CITY_ID, acceptCandidate, parseInclusions } from "./inclusions";
+export type { Inclusion, InclusionCandidate } from "./inclusions";
+
+export {
   DEFAULT_MAX_UNSEEN_DAYS,
+  LEGACY_CITY_ID,
+  citiesWithoutCrawl,
   mergeCarryOver,
   parseCarryOver,
 } from "./carry-over";
 export type {
   CarryOverCounts,
+  CityCarryOverCounts,
   CarryOverOptions,
   CarryOverResult,
 } from "./carry-over";
@@ -219,3 +253,14 @@ export type {
   VerificationState,
   VerifiedProvenance,
 } from "./types";
+
+export {
+  describeOpenStatus,
+  localTime,
+  openStatus,
+  weekIsReadable,
+} from "./hours";
+export type { LocalTime, OpenStatus } from "./hours";
+
+export { resolveQuery } from "./query";
+export type { QueryVocabulary, ResolvedQuery, VocabularyEntry } from "./query";

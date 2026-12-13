@@ -95,5 +95,10 @@ adaptive pagination working. The two levers are both in the city JSON:
 - One extra **niche** category costs 15 — dense tiles only.
 - Promoting one tile from `medium` to `dense` costs 50.
 
+Inclusions are priced separately, in Firecrawl credits rather than SearchApi
+credits: one Firecrawl Maps `businesses/search` call per entry in
+[`inclusions.json`](../data/inclusions.json), **10 Firecrawl credits each**
+(flat, not per record). `pnpm include --dry-run` prints the total.
+
 Always run `--dry-run` and state the number before widening a crawl. That is
 [rule 4](../CLAUDE.md) in this repo, not a suggestion.

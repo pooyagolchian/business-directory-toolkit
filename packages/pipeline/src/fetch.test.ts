@@ -103,6 +103,7 @@ describe("runCrawl", () => {
     const outcome = await runCrawl([job({ maxPages: 1 })], client, {
       budget: 100,
       gl: "ae",
+      cityId: "dubai",
     });
     expect(calls).toHaveLength(1);
     expect(outcome.requestsIssued).toBe(1);
@@ -110,14 +111,18 @@ describe("runCrawl", () => {
 
   test("follows pagination while a page is still productive", async () => {
     const { client, calls } = fixtureClient([PAGE1, PAGE2, EMPTY]);
-    await runCrawl([job()], client, { budget: 100, gl: "ae" });
+    await runCrawl([job()], client, { budget: 100, gl: "ae", cityId: "dubai" });
     // page1 full and all-new -> fetch page2; page2 is partial (10) -> stop.
     expect(calls.map((c) => c.page)).toEqual([1, 2]);
   });
 
   test("deduplicates businesses repeated across pages", async () => {
     const { client } = fixtureClient([PAGE1, PAGE2, EMPTY]);
-    const outcome = await runCrawl([job()], client, { budget: 100, gl: "ae" });
+    const outcome = await runCrawl([job()], client, {
+      budget: 100,
+      gl: "ae",
+      cityId: "dubai",
+    });
     const ids = outcome.records.map((r) => r.place_id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(outcome.duplicatesSkipped).toBe(4);
@@ -132,7 +137,11 @@ describe("runCrawl", () => {
       PAGE1,
     ]);
     const jobs = [job(), job({ q: "cafes" }), job({ q: "gyms" })];
-    const outcome = await runCrawl(jobs, client, { budget: 2, gl: "ae" });
+    const outcome = await runCrawl(jobs, client, {
+      budget: 2,
+      gl: "ae",
+      cityId: "dubai",
+    });
     expect(calls.length).toBeLessThanOrEqual(2);
     expect(outcome.stoppedOnBudget).toBe(true);
   });
@@ -144,6 +153,7 @@ describe("runCrawl", () => {
     await runCrawl([job({ maxPages: 1 })], client, {
       budget: 10,
       gl: "ae",
+      cityId: "dubai",
       onRaw: (params) => {
         archived.push(params);
       },
@@ -166,6 +176,7 @@ describe("runCrawl", () => {
       {
         budget: 10,
         gl: "ae",
+        cityId: "dubai",
       },
     );
     expect(outcome.errors).toHaveLength(1);
@@ -178,7 +189,11 @@ describe("runCrawl", () => {
     // whole of v0.1 it was the literal "ae" inside buildSearchUrl, so a
     // Portuguese crawl asked Google from the UAE and paid for the answer.
     const { client, calls } = fixtureClient([PAGE1, PAGE2, EMPTY]);
-    await runCrawl([job()], client, { budget: 100, gl: "pt" });
+    await runCrawl([job()], client, {
+      budget: 100,
+      gl: "pt",
+      cityId: "lisbon",
+    });
     expect(calls.length).toBeGreaterThan(1);
     expect(calls.every((c) => c.gl === "pt")).toBe(true);
   });
@@ -188,8 +203,10 @@ describe("runCrawl", () => {
     const outcome = await runCrawl([job({ maxPages: 1 })], client, {
       budget: 10,
       gl: "ae",
+      cityId: "dubai",
     });
     expect(outcome.records[0]?._source).toEqual({
+      cityId: "dubai",
       tileId: "downtown",
       q: "restaurants",
       page: 1,

@@ -185,6 +185,19 @@ export default function RootLayout({
       className={`${display.variable} ${sans.variable} ${mono.variable} ${arabic.variable}`}
     >
       <body>
+        {/*
+          First in the document, so it is the first Tab stop on every page:
+          the header puts six links between a keyboard user and the content.
+          Visually hidden until focused, then a plain ink-on-paper box — no
+          colour, like everything else (ADR 0004). Every <main> carries
+          id="main" and tabIndex -1 so focus actually moves there.
+        */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:border focus:border-[var(--fg)] focus:bg-[var(--bg)] focus:px-4 focus:text-[var(--fg)]"
+        >
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(publisher) }}

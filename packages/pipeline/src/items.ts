@@ -1,3 +1,4 @@
+import { publicPhone } from "@directory/core";
 import type { Business } from "./normalize";
 
 export type DynamoItem = Record<string, string | number | boolean | string[]>;
@@ -66,6 +67,10 @@ export function toItems(business: Business): DynamoItem[] {
     placeId: business.placeId,
     slug: business.slug,
     title: business.title,
+    // Attribute only, for now: no key embeds it yet, so the Dubai keys a live
+    // table already holds stay valid. Area ids repeat across emirates, which
+    // is why a city-scoped reader needs it beside `area`.
+    cityId: business.cityId,
     area: business.area,
     types: business.types,
   };
@@ -73,8 +78,18 @@ export function toItems(business: Business): DynamoItem[] {
   if (business.address) main.address = business.address;
   if (business.lat !== undefined) main.lat = business.lat;
   if (business.lng !== undefined) main.lng = business.lng;
-  if (business.phoneRaw) main.phoneRaw = business.phoneRaw;
-  if (business.phoneType) main.phoneType = business.phoneType;
+  // Only a phone the site publishes (publicPhone): a mobile with no website is
+  // most likely a sole trader's own number, which is personal data. The three
+  // fields go together or not at all, so no reader of this table can rebuild a
+  // number the pages hide.
+  const phone = publicPhone(business);
+  if (phone) {
+    main.phoneRaw = phone.raw;
+    main.phoneE164 = phone.e164;
+    main.phoneType = phone.type;
+  }
+  if (business.whatsappE164) main.whatsappE164 = business.whatsappE164;
+  if (business.serviceArea) main.serviceArea = business.serviceArea;
   if (business.website) main.website = business.website;
   if (business.domain) main.domain = business.domain;
   if (business.rating !== undefined) main.rating = business.rating;
@@ -83,18 +98,27 @@ export function toItems(business: Business): DynamoItem[] {
   if (business.l1) main.l1 = business.l1;
   if (business.l3) main.l3 = business.l3;
 
-  // GSI1 — reverse phone lookup. Only listings with a usable number appear.
-  if (business.phoneE164) {
-    main.phoneE164 = business.phoneE164;
-    main.GSI1PK = `PH#${business.phoneE164}`;
-    main.GSI1SK = `BIZ#${business.placeId}`;
-  }
+  // No GSI1 / PH#{e164} item. It used to back a reverse phone lookup — type a
+  // number, get the business behind it — and that is a lookup on whoever owns
+  // the number. Many UAE listings carry a sole trader's personal mobile, so the
+  // index answered "whose phone is this?" about people, which a directory of
+  // business listings has no reason to answer. Search matches names and
+  // categories only.
 
   // GSI2 — category x area browse, which backs the programmatic SEO pages.
   // An unmapped business is deliberately absent: it has no page to appear on.
+  //
+  // A service-area business (data/overrides.json) has no premises, and its
+  // `area` is only the crawl tile that surfaced it — writing it under
+  // AREA#al-barsha would put a mobile swimming school back on the Al Barsha
+  // page the override exists to take it off. It gets a partition of its own
+  // per category instead, which keeps it reachable by category while no
+  // CAT#…#AREA#… query can return it.
   if (business.l2) {
     main.l2 = business.l2;
-    main.GSI2PK = `CAT#${business.l2}#AREA#${business.area}`;
+    main.GSI2PK = business.serviceArea
+      ? `CAT#${business.l2}#SERVICE-AREA`
+      : `CAT#${business.l2}#AREA#${business.area}`;
     main.GSI2SK = popularitySortKey(business.reviews, business.placeId);
   }
 
@@ -108,8 +132,13 @@ export function toItems(business: Business): DynamoItem[] {
       // Denormalised so a keystroke renders from one Query with no follow-up read.
       title: business.title,
       slug: business.slug,
-      area: business.area,
+      // So two same-named businesses in different emirates can be told apart.
+      cityId: business.cityId,
     };
+    // The suggestion label is "<category> · <area>". For a service-area
+    // business that area is a place it is not, so it is left off rather than
+    // shown.
+    if (!business.serviceArea) item.area = business.area;
     if (business.l2) item.l2 = business.l2;
     items.push(item);
   }

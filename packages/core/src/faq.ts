@@ -1,3 +1,5 @@
+import { publicPhone } from "./public-phone";
+
 /**
  * Generate an FAQ block from a page's own data.
  *
@@ -54,7 +56,13 @@ export interface FaqInput {
     title?: string;
     rating?: number | undefined;
     reviews?: number | undefined;
+    // The fields publicPhone reads, so the count is of numbers the page shows.
+    phoneRaw?: string | undefined;
     phoneE164?: string | undefined;
+    phoneType?: "landline" | "mobile" | "unknown" | undefined;
+    phoneVerified?: true | undefined;
+    website?: string | undefined;
+    domain?: string | undefined;
     openHours?: Record<string, string> | undefined;
     accessibility?: string[] | undefined;
   }>;
@@ -226,7 +234,9 @@ export function buildFaq(input: FaqInput): FaqEntry[] {
     });
   }
 
-  const withPhone = businesses.filter((b) => b.phoneE164);
+  // Published numbers only: a hidden mobile (publicPhone) is not one a reader
+  // can find on this site, so an answer counting it would overstate the page.
+  const withPhone = businesses.filter((b) => publicPhone(b) !== null);
   if (withPhone.length > 0) {
     entries.push({
       question: `Can I find phone numbers for ${what} in ${where}?`,

@@ -24,6 +24,8 @@ import {
   mergeTaxonomy,
   parseClassification,
 } from "../classify";
+import { availableCities } from "../plan";
+import { readRawRecords } from "../raw-records";
 
 const MODEL = "claude-haiku-4-5-20251001";
 const BATCH_SIZE = 50;
@@ -34,14 +36,22 @@ const confirmed = argv.includes("--yes");
 
 const root = new URL("../../../../", import.meta.url);
 const mapPath = fileURLToPath(new URL("data/taxonomy-map.json", root));
-const recordsPath = fileURLToPath(new URL("data/out/raw-records.json", root));
+const outDir = fileURLToPath(new URL("data/out/", root));
 
+// Every city's crawl output, not one: a Sharjah crawl's new categories must be
+// classified even though Dubai's file sits beside it.
 let records: RawLocalResult[];
 try {
-  records = JSON.parse(readFileSync(recordsPath, "utf8")) as RawLocalResult[];
-} catch {
+  records = readRawRecords(outDir, availableCities()).records;
+} catch (error) {
   console.error(
-    `No crawl output at data/out/raw-records.json. Run \`pnpm crawl\` first.\n`,
+    `\n${error instanceof Error ? error.message : String(error)}\n`,
+  );
+  process.exit(1);
+}
+if (records.length === 0) {
+  console.error(
+    `No crawl output in data/out/ (raw-records.<city>.json). Run \`pnpm crawl\` first.\n`,
   );
   process.exit(1);
 }

@@ -4,12 +4,18 @@ import { notFound, permanentRedirect } from "next/navigation";
 import {
   businessDescription,
   isolateArabicRuns,
+  mapsUrl,
   serializeJsonLd,
 } from "@directory/core";
 import { Bilingual } from "@/components/bilingual";
 import { SITE_URL } from "@/lib/site";
+import { listingRequestMailto } from "@/lib/listing-request";
+import { phoneCell, phoneToken } from "@/lib/phone-cell";
 import { businessFacts, businessJsonLd } from "@/lib/business-jsonld";
 import { BusinessList } from "@/components/business-card";
+import { OpeningHours } from "@/components/opening-hours";
+import { PhoneReveal } from "@/components/phone-reveal";
+import { PlaceMap } from "@/components/place-map";
 import { TagList } from "@/components/tag-list";
 import { byRank } from "@/lib/rows";
 import { Breadcrumbs, Page } from "@/components/chrome";
@@ -17,7 +23,9 @@ import {
   allBusinesses,
   areaLabel,
   byAreaCategory,
+  byCategory,
   cityName,
+  cityTimeZone,
   countryCode,
   resolveBusinessSlug,
   slugify,
@@ -135,10 +143,12 @@ export async function generateMetadata({
   const business = businessOrRedirect(slug);
   if (!business) return { title: "Not found" };
 
-  const where = areaLabel(business.area);
+  // A service-area business is in the city, not in the crawl tile that
+  // happened to surface it — see `neighbourhood` in the page below.
+  const where = business.serviceArea ? undefined : areaLabel(business.area);
   const what = business.l3 ?? business.l2;
   return {
-    title: `${business.title} — ${what ?? "Business"} in ${where}`,
+    title: `${business.title} — ${what ?? "Business"} in ${where ?? cityName()}`,
     // Built in core so the length cap and the plural-agreement fix are tested.
     // The old frame here read "Atlantis - The Palm is a hotels in Palm
     // Jumeirah" on 9,102 of these 14,981 pages.
@@ -147,7 +157,10 @@ export async function generateMetadata({
       what,
       area: where,
       city: cityName(),
-      phoneRaw: business.phoneRaw,
+      // No phone: a snippet is read by every crawler and quoted on results
+      // pages, which is exactly the bulk collection the page's reveal button
+      // exists to stop. businessDescription still accepts one, for a fork that
+      // weighs this differently.
       address: business.address,
     }),
     alternates: { canonical: `/business/${business.slug}` },
@@ -165,6 +178,16 @@ export default async function BusinessPage({
 
   const categorySlug = business.l2 ? slugify(business.l2) : null;
   /**
+   * The neighbourhood this page may name, or null when it may name none.
+   *
+   * A service-area business (data/overrides.json) keeps an `area`, but only as
+   * the crawl tile that surfaced it: the coordinates it was derived from were
+   * removed because there is nowhere to go. Naming it in the breadcrumb or
+   * subtitle would repeat the walk-in claim the override exists to retract,
+   * and link to an area page that — by design — does not list this business.
+   */
+  const neighbourhood = business.serviceArea ? null : areaLabel(business.area);
+  /**
    * Recommendations: the same category, the same neighbourhood, ranked.
    *
    * Ordered by rankScore rather than by whatever order the data happened to be
@@ -174,17 +197,29 @@ export default async function BusinessPage({
    * co-visitation data; that is a 1-credit-per-business upgrade to the same
    * slot, not a rewrite.
    */
+  /*
+    A service-area business gets the same list scoped to the whole city
+    instead. It has no neighbourhood to share, and with no list at all its page
+    was the one dead end on the site: ProFit Swimming School linked to nothing
+    but the Schools category in the breadcrumb.
+  */
   const nearby = categorySlug
     ? byRank(
-        byAreaCategory(business.area, categorySlug).filter(
-          (b) => b.placeId !== business.placeId,
-        ),
+        (neighbourhood
+          ? byAreaCategory(business.area, categorySlug)
+          : byCategory(categorySlug)
+        ).filter((b) => b.placeId !== business.placeId),
       ).slice(0, 6)
     : [];
 
   // Derived once, rendered below AND marked up — see BusinessFacts.
   const facts = businessFacts(business);
   const { website, accessibility, payments, services } = facts;
+  // What the Phone cell shows; the rules are in lib/phone-cell.ts, tested.
+  const cell = phoneCell(business, website);
+  // The numbers the reveal button may show, as a token — never as text in
+  // this page. Undefined for a number hidden by policy (lib/phone-cell.ts).
+  const token = phoneToken(business);
   const jsonLd = businessJsonLd(business, facts, {
     siteUrl: SITE_URL,
     city: cityName(),
@@ -209,11 +244,17 @@ export default async function BusinessPage({
       <Breadcrumbs
         trail={[
           { href: "/", label: "Home" },
-          { href: `/area/${business.area}`, label: areaLabel(business.area) },
+          ...(neighbourhood
+            ? [{ href: `/area/${business.area}`, label: neighbourhood }]
+            : []),
           ...(categorySlug && business.l2
             ? [
                 {
-                  href: `/area/${business.area}/${categorySlug}`,
+                  // With no neighbourhood the category page is the parent:
+                  // it is the one browse surface a service-area business is on.
+                  href: neighbourhood
+                    ? `/area/${business.area}/${categorySlug}`
+                    : `/category/${categorySlug}`,
                   label: business.l2,
                 },
               ]
@@ -231,7 +272,7 @@ export default async function BusinessPage({
         </h1>
 
         <p className="mt-3 label text-[var(--muted)]">
-          {[business.l3, business.l2, areaLabel(business.area)]
+          {[business.l3, business.l2, neighbourhood]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -246,27 +287,45 @@ export default async function BusinessPage({
         */}
         <dl className="-mx-6 mt-10 grid gap-px bg-[var(--rule)] sm:grid-cols-2">
           <Fact label="Phone">
-            {business.phoneRaw ? (
+            {cell.kind !== "none" || token ? (
               <>
-                <dd className="tabular mt-2 text-xl">
-                  {/* No E.164 means libphonenumber could not place the number,
-                      and `tel:undefined` dials nothing. Show it unlinked. */}
-                  {business.phoneE164 ? (
+                {/* Not "Not listed": the business did list a number, and saying
+                    otherwise would be false. The Maps link is keyed on
+                    place_id, so it opens this business's own Google listing. */}
+                {(cell.kind === "maps" || cell.kind === "website") && (
+                  <dd className="mt-2 text-xl">
                     <a
-                      href={`tel:${business.phoneE164}`}
+                      href={cell.href}
                       className="underline underline-offset-4"
+                      rel="nofollow noopener noreferrer"
+                      target="_blank"
                     >
-                      {business.phoneRaw}
+                      {cell.kind === "maps"
+                        ? "Call via Google Maps"
+                        : "Contact via their website"}
                     </a>
-                  ) : (
-                    business.phoneRaw
-                  )}
-                </dd>
-                {business.phoneE164 && (
-                  <dd className="tabular mt-2 text-sm text-[var(--muted)]">
-                    {business.phoneE164}
-                    {business.phoneType && ` · ${business.phoneType}`}
                   </dd>
+                )}
+                {(cell.kind === "maps" ||
+                  cell.kind === "website" ||
+                  cell.kind === "withheld") && (
+                  <dd className="mt-2 text-sm text-[var(--muted)]">
+                    This number may be personal, so it is not shown here.
+                  </dd>
+                )}
+                {/* A published number, a WhatsApp line from an override, or
+                    both — behind a click, so the HTML holds neither. Only the
+                    token and the slug it is keyed to cross to the client. */}
+                {token && (
+                  <PhoneReveal
+                    token={token}
+                    seed={business.slug}
+                    label={
+                      cell.kind === "number"
+                        ? "Show phone number"
+                        : "Show WhatsApp number"
+                    }
+                  />
                 )}
               </>
             ) : undefined}
@@ -291,32 +350,50 @@ export default async function BusinessPage({
             ) : undefined}
           </Fact>
 
-          <Fact label="Address">
-            {business.address ? (
+          {/*
+            A service-area business has no premises, so the cell states where it
+            works instead of where it is, and offers no map: there is no place
+            to open. Otherwise the link is keyed on place_id, so Maps opens this
+            business's own listing rather than a bare pin at its coordinates.
+          */}
+          <Fact label={business.serviceArea ? "Service area" : "Address"}>
+            {business.serviceArea ? (
+              <dd className="mt-2">{business.serviceArea}</dd>
+            ) : business.address ? (
               <>
                 <Address text={business.address} />
-                {business.lat !== undefined && business.lng !== undefined && (
-                  <dd className="mt-2">
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
-                      className="text-sm underline underline-offset-4"
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      Open in Maps
-                    </a>
-                  </dd>
-                )}
+                <dd className="mt-2">
+                  <a
+                    href={mapsUrl(business)}
+                    // inline-flex + min-h-6: as inline text it measured 19px,
+                    // under the 24px WCAG 2.5.8 asks of a target.
+                    className="inline-flex min-h-6 items-center text-sm underline underline-offset-4"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Open in Maps
+                  </a>
+                </dd>
               </>
             ) : undefined}
           </Fact>
 
           <Fact label="Website">
-            {website ? (
-              <dd className="mt-2 truncate">
+            {facts.websiteWithheld ? (
+              // Mostly wa.me links, each spelling out a mobile number, so
+              // printing one would undo the reveal button (businessFacts).
+              <dd className="mt-2 text-[var(--muted)]">
+                Its link contains a phone number, so it is not shown here.
+              </dd>
+            ) : website ? (
+              <dd className="mt-2">
+                {/* inline-block so the target is the 24px line box, not the
+                    22px glyph box; it carries the truncation itself, since an
+                    atomic box inside a truncating parent clips without an
+                    ellipsis. */}
                 <a
                   href={website}
-                  className="underline underline-offset-4"
+                  className="inline-block max-w-full truncate align-top underline underline-offset-4"
                   rel="nofollow noopener noreferrer"
                   target="_blank"
                 >
@@ -326,6 +403,19 @@ export default async function BusinessPage({
             ) : undefined}
           </Fact>
         </dl>
+
+        {/* Renders nothing without a key or for a service-area business —
+            the rules live in lib/place-map.ts, where they are tested. Only
+            the three fields it reads are passed: a client component's props
+            are serialised into the page, and the whole record would ship. */}
+        <PlaceMap
+          business={{
+            placeId: business.placeId,
+            title: business.title,
+            serviceArea: business.serviceArea,
+          }}
+          className="mt-12"
+        />
 
         {/*
           One rhythm for every section: 48px above a section, 16px from its
@@ -357,23 +447,17 @@ export default async function BusinessPage({
                 <h2 className="font-[family-name:var(--font-display)] text-2xl">
                   Opening hours
                 </h2>
-                <table className="mt-4 w-full max-w-md">
-                  <tbody>
-                    {DAYS.filter((d) => business.openHours?.[d]).map((day) => (
-                      <tr key={day} className="border-t border-[var(--rule)]">
-                        <th
-                          scope="row"
-                          className="py-2.5 text-start font-normal capitalize text-[var(--muted)]"
-                        >
-                          {day}
-                        </th>
-                        <td className="tabular py-2.5 text-end">
-                          {business.openHours?.[day]}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {/* Only the seven day strings cross to the client, not the
+                    record — the same rule as PlaceMap's props above. */}
+                <OpeningHours
+                  openHours={Object.fromEntries(
+                    DAYS.flatMap((d) => {
+                      const value = business.openHours?.[d];
+                      return value ? [[d, value]] : [];
+                    }),
+                  )}
+                  timeZone={cityTimeZone()}
+                />
               </section>
             )}
 
@@ -430,15 +514,46 @@ export default async function BusinessPage({
           </div>
         )}
 
+        {/*
+          The route TAKEDOWN.md and the terms promise, on the page it concerns.
+          Muted and small: it is for one reader in thousands, and it must not
+          read as part of the listing's own facts above.
+        */}
+        <p className="mt-12 text-sm text-[var(--muted)]">
+          <a
+            href={listingRequestMailto({
+              title: business.title,
+              slug: business.slug,
+              pageUrl: `${SITE_URL}/business/${business.slug}`,
+            })}
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--fg)]"
+          >
+            Is this your business? Correct or remove it
+          </a>
+          <span aria-hidden="true" className="mx-2">
+            ·
+          </span>
+          <Link
+            href="/terms#takedowns-and-corrections"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--fg)]"
+          >
+            How requests are handled
+          </Link>
+        </p>
+
         {nearby.length > 0 && business.l2 && (
           <section className="mt-12">
             <h2 className="font-[family-name:var(--font-display)] text-2xl">
-              Other {business.l2.toLowerCase()} in {areaLabel(business.area)}
+              Other {business.l2.toLowerCase()} in {neighbourhood ?? cityName()}
             </h2>
             <BusinessList businesses={nearby} />
             <Link
-              href={`/area/${business.area}/${categorySlug}`}
-              className="mt-4 inline-block label text-[var(--muted)] hover:text-[var(--fg)]"
+              href={
+                neighbourhood
+                  ? `/area/${business.area}/${categorySlug}`
+                  : `/category/${categorySlug}`
+              }
+              className="mt-4 label inline-flex min-h-6 items-center text-[var(--muted)] hover:text-[var(--fg)]"
             >
               See all →
             </Link>

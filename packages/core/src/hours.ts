@@ -246,16 +246,18 @@ function parseRange(value: string): { opens: string; closes: string } | null {
 }
 
 /**
- * Build the OpeningHoursSpecification list for one business.
+ * The week as written, one string per day, or nothing for a day that cannot be
+ * trusted.
  *
  * Pure, and total: no input throws. The record arrives from crawled JSON, so
  * the `Record<string, string>` annotation is a promise the runtime does not
  * keep and every value is re-checked here.
  */
-export function openingHoursSpecification(
+function readWeek(
   openHours: Record<string, string> | undefined,
-): OpeningHoursSpecification[] {
-  if (!openHours) return [];
+): Map<Day, string> {
+  const week = new Map<Day, string>();
+  if (!openHours) return week;
 
   const byDay = new Map<string, string>();
   const conflicted = new Set<string>();
@@ -280,12 +282,21 @@ export function openingHoursSpecification(
     byDay.set(day, value);
   }
 
-  const specs: OpeningHoursSpecification[] = [];
   for (const day of DAY_ORDER) {
-    if (conflicted.has(day)) continue;
     const raw = byDay.get(day);
-    if (raw === undefined) continue;
+    if (raw !== undefined && !conflicted.has(day)) week.set(day, raw);
+  }
+  return week;
+}
 
+/**
+ * Build the OpeningHoursSpecification list for one business.
+ */
+export function openingHoursSpecification(
+  openHours: Record<string, string> | undefined,
+): OpeningHoursSpecification[] {
+  const specs: OpeningHoursSpecification[] = [];
+  for (const [day, raw] of readWeek(openHours)) {
     const range = parseRange(raw);
     if (!range) continue;
 
@@ -297,4 +308,221 @@ export function openingHoursSpecification(
   }
 
   return specs;
+}
+
+// ---------------------------------------------------------------- open now
+
+/**
+ * "Open now · closes 9 PM" — the question a visitor actually brings to an
+ * opening-hours table, answered so they do not have to work out which row is
+ * today and do the midnight arithmetic themselves.
+ *
+ * The same rule as the markup above, held harder: this is a sentence in the
+ * present tense, read by someone deciding whether to leave the house. Any day
+ * the parser cannot read is UNKNOWN, not closed, and an unknown day anywhere
+ * the answer depends on makes the whole status null — the page then shows the
+ * table and says nothing. Only the literal "Closed" counts as a closed day.
+ *
+ * It deliberately reads more than the markup does in one place: a split shift
+ * ("9 AM–1 PM, 4–10 PM"). One OpeningHoursSpecification per day cannot say
+ * "closed for lunch", so the markup skips those days; a status line can say
+ * exactly what is true at this minute, so it reads each span with the same
+ * parseRange and refuses the day if any span fails.
+ */
+
+/** A moment on the city's own clock. `minutes` is 0–1439 past local midnight. */
+export interface LocalTime {
+  day: Day;
+  minutes: number;
+}
+
+export type OpenStatus =
+  | { open: true; allDay: true }
+  | { open: true; allDay?: false; closesAt: number }
+  | {
+      open: false;
+      /**
+       * Absent when no opening can be vouched for within the week. `inDays`
+       * is 0 for later today and 7 for this weekday next week — the day name
+       * alone cannot tell those two apart.
+       */
+      opensAt?: { day: Day; minutes: number; inDays: number };
+    };
+
+const DAY_MINUTES = 24 * 60;
+
+/** [start, end) in minutes from the day's midnight; `end` past 1440 runs into tomorrow. */
+interface Span {
+  start: number;
+  end: number;
+}
+
+function toMinutesOfDay(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+/**
+ * One day's spans, "closed" for a day that says so, or null for one that
+ * cannot be read. The all-day spelling becomes the whole day, so its closing
+ * minute is not reported as 11:59 PM.
+ */
+function daySpans(raw: string | undefined): Span[] | "closed" | null {
+  if (raw === undefined) return null;
+  const text = normalise(raw);
+  if (/^closed$/i.test(text)) return "closed";
+
+  const spans: Span[] = [];
+  for (const part of text.split(",")) {
+    const range = parseRange(part);
+    if (!range) return null;
+    if (range.opens === ALL_DAY.opens && range.closes === ALL_DAY.closes) {
+      spans.push({ start: 0, end: DAY_MINUTES });
+      continue;
+    }
+    const start = toMinutesOfDay(range.opens);
+    let end = toMinutesOfDay(range.closes);
+    // A close before the open is the next day — see parseRange.
+    if (end <= start) end += DAY_MINUTES;
+    spans.push({ start, end });
+  }
+  return spans;
+}
+
+function dayAfter(day: Day, offset: number): Day {
+  const index = DAY_ORDER.indexOf(day);
+  return DAY_ORDER[(index + offset + 7 * 2) % 7] as Day;
+}
+
+/**
+ * Whether a business is open at a moment on its city's clock, and until when.
+ *
+ * Takes the day and minute rather than a Date, so the arithmetic is tested
+ * without a timezone in sight; localTime() does the conversion.
+ */
+export function openStatus(
+  openHours: Record<string, string> | undefined,
+  now: LocalTime,
+): OpenStatus | null {
+  const week = readWeek(openHours);
+  const today = daySpans(week.get(now.day));
+  const yesterday = daySpans(week.get(dayAfter(now.day, -1)));
+  // Yesterday counts because its span may still be running: 10 AM–1 AM is open
+  // at half past midnight, and an unreadable yesterday could be that.
+  if (today === null || yesterday === null) return null;
+
+  const todays = today === "closed" ? [] : today;
+  if (todays.some((span) => span.start === 0 && span.end === DAY_MINUTES)) {
+    return { open: true, allDay: true };
+  }
+
+  const running = [
+    ...(yesterday === "closed" ? [] : yesterday)
+      .filter((span) => span.end > DAY_MINUTES)
+      .map((span) => ({
+        start: 0,
+        end: span.end - DAY_MINUTES,
+      })),
+    ...todays,
+  ].find((span) => span.start <= now.minutes && now.minutes < span.end);
+  if (running) {
+    return { open: true, closesAt: running.end % DAY_MINUTES };
+  }
+
+  const later = todays
+    .filter((span) => span.start > now.minutes)
+    .sort((a, b) => a.start - b.start)[0];
+  if (later) {
+    return {
+      open: false,
+      opensAt: { day: now.day, minutes: later.start, inDays: 0 },
+    };
+  }
+
+  for (let offset = 1; offset <= 7; offset++) {
+    const day = dayAfter(now.day, offset);
+    const spans = daySpans(week.get(day));
+    // An unknown day before any known opening: the next opening might be on
+    // it, so naming a later one would be a guess.
+    if (spans === null) return { open: false };
+    if (spans === "closed" || spans.length === 0) continue;
+    const first = Math.min(...spans.map((span) => span.start));
+    return { open: false, opensAt: { day, minutes: first, inDays: offset } };
+  }
+  return { open: false };
+}
+
+/**
+ * Whether openStatus() can answer at every minute of the week: every day is a
+ * readable span or a literal Closed.
+ *
+ * Time-independent, so the server and the browser agree on it. The page uses
+ * it to decide whether to hold a line open for the status before the client
+ * has computed one — a week with a gap in it would otherwise leave that line
+ * permanently blank on the minutes the status has to stay silent.
+ */
+export function weekIsReadable(
+  openHours: Record<string, string> | undefined,
+): boolean {
+  const week = readWeek(openHours);
+  return DAY_ORDER.every((day) => daySpans(week.get(day)) !== null);
+}
+
+/** 540 -> "9 AM", 1290 -> "9:30 PM", 0 -> "12 AM" — the corpus's own style. */
+function clock(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  const meridiem = hour < 12 ? "AM" : "PM";
+  return minute === 0
+    ? `${twelve} ${meridiem}`
+    : `${twelve}:${String(minute).padStart(2, "0")} ${meridiem}`;
+}
+
+/** The status as one line, relative to `today` for "tomorrow". */
+export function describeOpenStatus(
+  status: OpenStatus | null,
+  today: Day,
+): string | null {
+  if (!status) return null;
+  if (status.open) {
+    return status.allDay
+      ? "Open 24 hours"
+      : `Open now · closes ${clock(status.closesAt)}`;
+  }
+  if (!status.opensAt) return "Closed now";
+  const { day, minutes, inDays } = status.opensAt;
+  const name = `${day.charAt(0).toUpperCase()}${day.slice(1)}`;
+  const when =
+    inDays === 0 && day === today
+      ? ""
+      : inDays === 1
+        ? "tomorrow "
+        : inDays === 7
+          ? `next ${name} `
+          : `${name} `;
+  return `Closed now · opens ${when}${clock(minutes)}`;
+}
+
+/**
+ * An instant on a city's clock.
+ *
+ * Intl rather than offset arithmetic, because the zone is data (ADR 0005) and
+ * a fork's city may observe daylight saving where Dubai does not.
+ */
+export function localTime(instant: Date, timeZone: string): LocalTime {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "long",
+    hour: "numeric",
+    minute: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(instant);
+  const part = (type: string) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return {
+    day: part("weekday").toLowerCase() as Day,
+    // Some engines still write midnight as 24 under h23.
+    minutes: (Number(part("hour")) % 24) * 60 + Number(part("minute")),
+  };
 }

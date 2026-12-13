@@ -15,6 +15,7 @@ const base: Business = {
   placeId: "X",
   slug: "x",
   title: "X",
+  cityId: "dubai",
   area: "deira",
   types: [],
   phoneE164: "+97141234567",
@@ -186,6 +187,7 @@ describe("leadScore", () => {
       placeId: "S",
       slug: "s",
       title: "S",
+      cityId: "dubai",
       area: "a",
       types: [],
     } as Business;

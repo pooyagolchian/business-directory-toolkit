@@ -1,6 +1,6 @@
 # ADR 0009 — Bundle the dataset into the Lambda for v0.1, and say plainly that it is a stopgap
 
-- **Status:** Accepted
+- **Status:** Accepted · amended 2026-12-13 (twice)
 - **Date:** 2026-08-21
 
 ## Context
@@ -12,7 +12,7 @@ live domain**.
 works in local development and does not exist inside a Lambda: `data/out/` is
 git-ignored and sits outside `packages/web`, so nothing bundled it. Every page
 would have rendered the "No data yet" empty state (`packages/web/app/page.tsx`)
-at `directory.pooyagolchian.com`, and it would have done so silently — the code
+at `directory.example.com`, and it would have done so silently — the code
 catches the failed read on purpose, because an un-crawled repository is a valid
 state.
 
@@ -100,6 +100,10 @@ them already has a table index waiting for it, written today by
 | `getBySlug` / `byArea` / `byCategory` / `byAreaCategory` | GSI2 `CAT#{l2}#AREA#{area}` |
 | `byPhone`                                                | GSI1 `PH#{e164}`            |
 | `typeahead`                                              | `PFX#{prefix}` partitions   |
+
+Since ADR 0018 (`0018-listing-overrides-and-inclusions.md`), a service-area
+business is written to `CAT#{l2}#SERVICE-AREA` instead, so no `AREA#` query
+returns it.
 
 That is why the stopgap is affordable: swapping the backend rewrites the bodies
 of those functions and not a single page. The `PFX#` partitions even carry a
@@ -212,3 +216,58 @@ first place, so it is written down here.
 - **Warn instead of exiting when the dataset is missing.** Rejected: a warning
   in a CI log is how an empty directory reaches a live domain. The exit code
   _is_ the fix.
+
+## Amendment — 2026-12-13: no phone lookup
+
+`byPhone` and the GSI1 `PH#{e164}` item in the tables above are gone, from
+`lib/data.ts` and from `packages/pipeline/src/items.ts` alike. Search used to
+read a phone-shaped query as a lookup and return the business behind the
+number. Many UAE listings carry a sole trader's own mobile, so that answered
+"whose phone is this?" about people, which a business directory has no reason
+to answer. A typed number is now plain text and matches by name only. The
+"phone lookup depends on it" argument against a static export no longer holds;
+`/search` and `/api/typeahead` still read a query at request time, which is
+enough on its own.
+
+Separately, `packages/core/src/public-phone.ts` now decides which numbers are
+published at all: a landline, a number beside a website, or one an override
+verified. The dataset keeps every number; only what the pages, markup and table
+items emit changed.
+
+## Amendment — 2026-12-13: phone numbers behind a click, and out of the markup
+
+No ADR covers structured data on its own, and the paragraph above is the one
+that says the markup emits published numbers, so the change is recorded here.
+
+**What changed.** No phone number, published or hidden, is in anything the
+server sends: not the business page's HTML, not the RSC flight data that
+serialises client-component props into it, not JSON-LD, the meta description,
+list rows, `/search`, `/api/search`, `/api/typeahead`, the sitemap or
+`llms.txt`. The business page carries a token instead — the numbers XORed with
+a keystream seeded by the slug and written in sixteen letters, so it holds no
+digit at all (`packages/web/lib/phone-token.ts`) — and a "Show phone number"
+button decodes it in the browser on a click. A number `publicPhone` hides gets
+no token. Titles and addresses with a number typed into them are cleaned at
+load (`lib/phone-text.ts`), and a "website" that is a `wa.me` link is withheld.
+`packages/web/scripts/check-no-phones.mjs` scans the build output, and with
+`--url` a running server, for every number in the dataset.
+
+**Why.** Many listings carry a sole trader's own mobile. Hiding those by policy
+(the amendment above) still left every published number in plain HTML for any
+scraper to collect in bulk, and ADR 0017 records scrapers walking `/business/*`
+at scale. Reading a number now takes a person, or a scraper built against this
+site in particular — which a business directory cannot prevent and should not
+pretend to. The decoder ships in the bundle, so this costs no request (ADR
+0017's constraint) and is obfuscation, not secrecy.
+
+**The SEO cost, accepted.** `telephone` was one of the few LocalBusiness
+properties this site could state from first-hand data, and it is the field a
+search engine uses to reconcile a listing with the business's other citations
+(NAP consistency). Without it, pages may lose some local-pack signal and some
+eligibility for a phone-bearing rich result, and snippets no longer show
+"Phone …". `sameAs` (the Google place) and `hasMap` still tie each node to the
+business, which is what entity resolution leans on most. The trade was made
+deliberately: the owner's legal exposure for publishing personal numbers in
+machine-readable bulk outweighs the ranking signal. A fork that only lists
+landlines can restore it in `lib/business-jsonld.ts`, and should update this
+amendment when it does.

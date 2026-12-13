@@ -1,0 +1,469 @@
+{
+  "id": "sharjah",
+  "name": "Sharjah",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": [
+    "sharjah emirate",
+    "الشارقة",
+    "sharjah",
+    "khor fakkan",
+    "khorfakkan",
+    "kalba",
+    "al dhaid",
+    "dhaid",
+    "dibba al hisn",
+    "dibba al-hisn"
+  ],
+  "boundingBoxes": [
+    {
+      "minLat": 25.009895,
+      "maxLat": 25.4543926,
+      "minLng": 53.9757051,
+      "maxLng": 54.463108600000005
+    },
+    {
+      "minLat": 25.257,
+      "maxLat": 25.401,
+      "minLng": 55.347,
+      "maxLng": 55.503
+    },
+    {
+      "minLat": 25.205,
+      "maxLat": 25.371,
+      "minLng": 55.499,
+      "maxLng": 55.745
+    },
+    {
+      "minLat": 25.367,
+      "maxLat": 25.434,
+      "minLng": 55.627,
+      "maxLng": 55.745
+    },
+    {
+      "minLat": 25.1755,
+      "maxLat": 25.3939,
+      "minLng": 55.8134,
+      "maxLng": 56.018
+    },
+    {
+      "minLat": 24.8887126,
+      "maxLat": 25.1041872,
+      "minLng": 56.1673555,
+      "maxLng": 56.5967422
+    },
+    {
+      "minLat": 25.261210600000002,
+      "maxLat": 25.4221951,
+      "minLng": 56.207543799999996,
+      "maxLng": 56.6034025
+    },
+    {
+      "minLat": 25.6030611,
+      "maxLat": 25.632158999999998,
+      "minLng": 56.2571459,
+      "maxLng": 56.2887214
+    },
+    {
+      "minLat": 25.258572400000002,
+      "maxLat": 25.2924135,
+      "minLng": 56.2656401,
+      "maxLng": 56.295369
+    }
+  ],
+  "tiles": [
+    {
+      "id": "al-qasimia",
+      "name": "Al Qasimia",
+      "lat": 25.345655,
+      "lng": 55.3970575,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-soor",
+      "name": "Al Soor",
+      "lat": 25.3487577,
+      "lng": 55.3856849,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-gharb",
+      "name": "Al Gharb",
+      "lat": 25.3583369,
+      "lng": 55.3888607,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-jubail",
+      "name": "Al Jubail",
+      "lat": 25.3527911,
+      "lng": 55.3809213,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-majaz",
+      "name": "Al Majaz",
+      "lat": 25.3256445,
+      "lng": 55.3886556,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-nahda",
+      "name": "Al Nahda",
+      "lat": 25.3013552,
+      "lng": 55.3748702,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-khan",
+      "name": "Al Khan",
+      "lat": 25.3143908,
+      "lng": 55.3753852,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "khalid-port",
+      "name": "Khalid Port",
+      "lat": 25.363766,
+      "lng": 55.3810072,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-sharq",
+      "name": "Al Sharq",
+      "lat": 25.3667519,
+      "lng": 55.403881,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-layyah",
+      "name": "Al Layyah",
+      "lat": 25.34709,
+      "lng": 55.3725099,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-khalidiyah",
+      "name": "Al Khalidiyah",
+      "lat": 25.3381694,
+      "lng": 55.3678751,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "halwan",
+      "name": "Halwan",
+      "lat": 25.3472841,
+      "lng": 55.4208754,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-seef",
+      "name": "Al Seef",
+      "lat": 25.3839292,
+      "lng": 55.4031086,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-heera",
+      "name": "Al Heera",
+      "lat": 25.3826497,
+      "lng": 55.4172706,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-rifaa",
+      "name": "Al Rifa'a",
+      "lat": 25.3500863,
+      "lng": 56.3521015,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hutain",
+      "name": "Al Hutain",
+      "lat": 25.3460193,
+      "lng": 56.346119,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "tayebah",
+      "name": "Tayebah",
+      "lat": 25.2797569,
+      "lng": 55.8753336,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hayawah",
+      "name": "Al Hayawah",
+      "lat": 25.3526748,
+      "lng": 56.346817,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-burdi",
+      "name": "Al Burdi",
+      "lat": 25.3390669,
+      "lng": 56.351937,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-sharyaa",
+      "name": "Al Sharya'a",
+      "lat": 25.2811398,
+      "lng": 55.8895158,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-mudaifi",
+      "name": "Al Mudaifi",
+      "lat": 25.362075,
+      "lng": 56.346575,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-yarmouk",
+      "name": "Al Yarmouk",
+      "lat": 25.3398202,
+      "lng": 56.3446738,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "wasit",
+      "name": "Wasit",
+      "lat": 25.3569021,
+      "lng": 55.4603575,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "muwailih",
+      "name": "Muwailih",
+      "lat": 25.2960785,
+      "lng": 55.4881666,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-riqqa",
+      "name": "Al Riqqa",
+      "lat": 25.3707073,
+      "lng": 55.4358099,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-qadsia",
+      "name": "Al Qadsia",
+      "lat": 25.3313453,
+      "lng": 56.3413111,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-musalla",
+      "name": "Al Musalla",
+      "lat": 25.3290877,
+      "lng": 56.3471951,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "kalba",
+      "name": "Kalba",
+      "lat": 25.0513,
+      "lng": 56.3542,
+      "zoom": 14,
+      "density": "medium"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "supermarkets",
+      "tier": "broad"
+    },
+    {
+      "q": "hair salons",
+      "tier": "broad"
+    },
+    {
+      "q": "clothing stores",
+      "tier": "broad"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "broad"
+    },
+    {
+      "q": "convenience stores",
+      "tier": "broad"
+    },
+    {
+      "q": "beauty salons",
+      "tier": "broad"
+    },
+    {
+      "q": "cafes",
+      "tier": "broad"
+    },
+    {
+      "q": "laundry",
+      "tier": "broad"
+    },
+    {
+      "q": "jewellery stores",
+      "tier": "broad"
+    },
+    {
+      "q": "tailors",
+      "tier": "standard"
+    },
+    {
+      "q": "furniture stores",
+      "tier": "standard"
+    },
+    {
+      "q": "car rental",
+      "tier": "standard"
+    },
+    {
+      "q": "mobile phone shops",
+      "tier": "standard"
+    },
+    {
+      "q": "car parts stores",
+      "tier": "standard"
+    },
+    {
+      "q": "real estate agents",
+      "tier": "standard"
+    },
+    {
+      "q": "fast food",
+      "tier": "standard"
+    },
+    {
+      "q": "opticians",
+      "tier": "standard"
+    },
+    {
+      "q": "travel agencies",
+      "tier": "standard"
+    },
+    {
+      "q": "bakeries",
+      "tier": "standard"
+    },
+    {
+      "q": "car repair",
+      "tier": "standard"
+    },
+    {
+      "q": "print shops",
+      "tier": "standard"
+    },
+    {
+      "q": "sports shops",
+      "tier": "standard"
+    },
+    {
+      "q": "stationery shops",
+      "tier": "standard"
+    },
+    {
+      "q": "electronics stores",
+      "tier": "standard"
+    },
+    {
+      "q": "computer stores",
+      "tier": "standard"
+    },
+    {
+      "q": "exchange houses",
+      "tier": "standard"
+    },
+    {
+      "q": "shoe stores",
+      "tier": "standard"
+    },
+    {
+      "q": "hotels",
+      "tier": "standard"
+    },
+    {
+      "q": "banks",
+      "tier": "standard"
+    },
+    {
+      "q": "clinics",
+      "tier": "niche"
+    },
+    {
+      "q": "gyms",
+      "tier": "niche"
+    },
+    {
+      "q": "perfume shops",
+      "tier": "niche"
+    },
+    {
+      "q": "hardware stores",
+      "tier": "niche"
+    },
+    {
+      "q": "paint stores",
+      "tier": "niche"
+    },
+    {
+      "q": "car dealerships",
+      "tier": "niche"
+    },
+    {
+      "q": "tyre shops",
+      "tier": "niche"
+    },
+    {
+      "q": "butchers",
+      "tier": "niche"
+    },
+    {
+      "q": "florists",
+      "tier": "niche"
+    },
+    {
+      "q": "sweet shops",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  },
+  "note": "Generated by `pnpm cities generate --name Sharjah`, then hand-edited (2026-12-13): display name 'Sharjah Emirate' -> 'Sharjah'; cityNames gained 'sharjah' (1,609 of the v0.1 crawl's raw Sharjah records carry exactly that string, which the generated names would all have rejected) plus the exclave towns, whose SearchApi spellings are unverified; the emirate main-body box was replaced by three boxes along OSM Sharjah city relation 12905785 and one for Al Dhaid (relation 12905764), because the single box contained most of Dubai, all of Ajman and Umm Al Quwain; a Kalba tile was added at OSM relation 12482829's centre. Al Madam, Mleiha and Al Hamriyah have no tile and no box."
+}

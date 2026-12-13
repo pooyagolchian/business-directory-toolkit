@@ -44,6 +44,20 @@ describe("normalizeBusiness", () => {
     );
   });
 
+  test("stamps the city the record was normalised for", () => {
+    const sharjah: CityConfig = {
+      ...DUBAI,
+      id: "sharjah",
+      cityNames: ["dubai"],
+    };
+    expect(normalizeBusiness(real, MAP, "downtown", DUBAI)?.cityId).toBe(
+      "dubai",
+    );
+    expect(normalizeBusiness(real, MAP, "downtown", sharjah)?.cityId).toBe(
+      "sharjah",
+    );
+  });
+
   test("normalises the phone to E.164", () => {
     // Fixture carries "04 577 6680".
     expect(normalizeBusiness(real, MAP, "downtown", DUBAI)?.phoneE164).toBe(

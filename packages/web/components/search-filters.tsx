@@ -46,7 +46,10 @@ function ChipLink({ chip }: { chip: Chip }) {
       // aria-current, not aria-pressed: a link is not a button, and the state
       // being described is "this is the filter you are looking at".
       aria-current={chip.selected ? "true" : undefined}
-      className={`inline-flex items-baseline gap-1.5 text-sm underline-offset-4 transition-colors ${
+      // Padding, not a bigger font, carries the target to 44px on a phone and
+      // 24px from `sm` (WCAG 2.5.8). Baseline alignment survives padding,
+      // which is why this is not min-height plus items-center.
+      className={`inline-flex items-baseline gap-1.5 py-3 text-sm underline-offset-4 transition-colors sm:py-0.5 ${
         chip.selected
           ? "text-[var(--fg)] underline"
           : "text-[var(--muted)] hover:text-[var(--fg)]"
@@ -64,7 +67,7 @@ function ChipLink({ chip }: { chip: Chip }) {
 
 function ChipList({ chips }: { chips: Chip[] }) {
   return (
-    <ul className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+    <ul className="flex flex-wrap items-baseline gap-x-4 sm:gap-y-1.5">
       {chips.map((chip) => (
         <li key={chip.key}>
           <ChipLink chip={chip} />
@@ -114,7 +117,7 @@ function FilterRow({ label, chips }: { label: string; chips: Chip[] }) {
             panel is underlined at rest except a filter that is switched on.
           */
           <details className="group mt-2">
-            <summary className="label inline-flex cursor-pointer list-none items-center gap-1.5 text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)] [&::-webkit-details-marker]:hidden">
+            <summary className="label inline-flex min-h-6 cursor-pointer list-none items-center gap-1.5 text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)] [&::-webkit-details-marker]:hidden">
               {/* A swapped glyph rather than a rotated one: Tailwind v4's
                   `rotate-90` compiles to the standalone `rotate` property here
                   and resolves to 0deg, so the chevron never actually turned.
@@ -140,6 +143,15 @@ function FilterRow({ label, chips }: { label: string; chips: Chip[] }) {
   );
 }
 
+/**
+ * Below this, a facet value is offered only if it is already selected.
+ *
+ * A chip that leads to one result is a link to a listing dressed as a filter,
+ * and on a broad query there were dozens of them. A selected one always stays,
+ * whatever its count: a filter you cannot see is a filter you cannot undo.
+ */
+const MIN_CHIP_COUNT = 2;
+
 /** Turn a group's facet values into chips, each linking to its toggled filter. */
 function toChips(
   values: FacetValue[],
@@ -148,17 +160,19 @@ function toChips(
   filter: BusinessFilter,
   sort: SortKey,
 ): Chip[] {
-  return values.map((value) => ({
-    key: value.value,
-    label: value.label,
-    selected: value.selected,
-    count: value.count,
-    href: searchHref({
-      query,
-      filter: toggleFilter(filter, group, value.value),
-      sort,
-    }),
-  }));
+  return values
+    .filter((value) => value.selected || value.count >= MIN_CHIP_COUNT)
+    .map((value) => ({
+      key: value.value,
+      label: value.label,
+      selected: value.selected,
+      count: value.count,
+      href: searchHref({
+        query,
+        filter: toggleFilter(filter, group, value.value),
+        sort,
+      }),
+    }));
 }
 
 export function SearchFilters({
@@ -176,6 +190,17 @@ export function SearchFilters({
 }) {
   const chips = (group: FacetGroup) =>
     toChips(facets[group], group, query, filter, sort);
+
+  // The four groups past Category and Area fold away. They are refinements,
+  // and stacked open they pushed the first result below the fold at 375px.
+  // Open whenever one of them is in use, so its selection stays visible.
+  const more = [
+    { label: "Rating", chips: chips("rating") },
+    { label: "Reviews", chips: chips("reviews") },
+    { label: "Details", chips: chips("has") },
+    { label: "Access", chips: chips("accessibility") },
+  ].filter((row) => row.chips.length > 0);
+  const moreSelected = more.some((row) => row.chips.some((c) => c.selected));
 
   const sortChips: Chip[] = SORT_KEYS.map((key) => ({
     key,
@@ -198,17 +223,35 @@ export function SearchFilters({
       <FilterRow label="Sort" chips={sortChips} />
       <FilterRow label="Category" chips={chips("category")} />
       <FilterRow label="Area" chips={chips("area")} />
-      <FilterRow label="Rating" chips={chips("rating")} />
-      <FilterRow label="Reviews" chips={chips("reviews")} />
-      <FilterRow label="Details" chips={chips("has")} />
-      <FilterRow label="Access" chips={chips("accessibility")} />
+      {more.length > 0 && (
+        <details
+          open={moreSelected}
+          className="group/more border-t border-[var(--rule)]"
+        >
+          {/* Same treatment as the "Show more" summary in FilterRow: a
+              swapped glyph and a permanent underline, so it reads as a
+              control rather than a heading. */}
+          <summary className="label inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)] sm:min-h-6 sm:py-3.5 [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="group-open/more:hidden">
+              +
+            </span>
+            <span aria-hidden="true" className="hidden group-open/more:inline">
+              −
+            </span>
+            More filters
+          </summary>
+          {more.map((row) => (
+            <FilterRow key={row.label} label={row.label} chips={row.chips} />
+          ))}
+        </details>
+      )}
 
       {hasFilters && (
         <div className="border-t border-[var(--rule)] py-3.5">
           <Link
             href={searchHref({ query, sort })}
             prefetch={false}
-            className="label text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)]"
+            className="label inline-flex min-h-6 items-center text-[var(--muted)] underline underline-offset-4 hover:text-[var(--fg)]"
           >
             Clear all filters
           </Link>

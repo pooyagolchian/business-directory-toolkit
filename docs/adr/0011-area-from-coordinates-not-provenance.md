@@ -124,7 +124,9 @@ indexed URLs. That is the trap this ADR is really here to document.
 
 - The browse surface is correct. `/area/{area}`, `/area/{area}/{l2}`, the GSI2
   partition `CAT#{l2}#AREA#{area}` and the `/area/` entries in `sitemap.ts` all
-  describe where businesses actually are.
+  describe where businesses actually are. A service-area business (ADR 0018,
+  `0018-listing-overrides-and-inclusions.md`) has no premises and is written to
+  `CAT#{l2}#SERVICE-AREA` instead, so it appears on no area page.
 - The error is measured and reported on every load, not assumed.
 - Tiles can be tuned for crawl efficiency without corrupting the site.
 - `nearestTile` is pure and city-agnostic, so it works for any city config

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { itemListJsonLd } from "./itemlist";
 
-const BASE = "https://directory.pooyagolchian.com";
+const BASE = "https://directory.example.com";
 
 /**
  * Every test here is really the same test asked five ways: the markup describes
@@ -139,7 +139,7 @@ describe("itemListJsonLd — entries it cannot honestly describe", () => {
 
   /**
    * `${base}${url}` on an absolute href produces
-   * `https://directory.pooyagolchian.comhttps://example.com/x` — a string that
+   * `https://directory.example.comhttps://example.com/x` — a string that
    * is not a URL at all, asserted as one.
    */
   test("omits url rather than concatenate an absolute href onto the base", () => {

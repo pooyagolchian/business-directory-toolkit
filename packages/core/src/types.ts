@@ -57,6 +57,16 @@ export interface Business {
   placeId: string;
   slug: string;
   title: string;
+  /**
+   * The `data/cities/<id>.json` this business belongs to, e.g. "dubai".
+   *
+   * Required because an area id means nothing without it: Dubai and Sharjah
+   * both have an "al-nahda", and once one site serves every emirate an area
+   * page keyed by area alone would mix the two. Records from before the UAE
+   * expansion lack it; `parseCarryOver` reads them as Dubai, which is the only
+   * city that dataset was ever crawled from.
+   */
+  cityId: string;
   /** The tile that surfaced this listing; becomes the neighbourhood. */
   area: string;
   address?: string;
@@ -67,6 +77,31 @@ export interface Business {
   /** Canonical form, e.g. "+97145776680". */
   phoneE164?: string;
   phoneType?: "landline" | "mobile" | "unknown";
+  /**
+   * Set only by `data/overrides.json`, when an override supplies the phone.
+   *
+   * It means a person checked this number against the business's own page, so
+   * `publicPhone` may publish it even when it is a mobile with no website.
+   * Absent rather than false everywhere else.
+   */
+  phoneVerified?: true;
+  /**
+   * A separate WhatsApp line, E.164. Only ever set by `data/overrides.json`.
+   *
+   * The engine returns one phone and some businesses give Google their
+   * WhatsApp number, so calls go to a line nobody answers. Keeping the two
+   * apart lets the page offer both, each for what it is actually for.
+   */
+  whatsappE164?: string;
+  /**
+   * Display label for a business with no walk-in premises, e.g. "Dubai, UAE —
+   * mobile service, by appointment". Only ever set by `data/overrides.json`.
+   *
+   * Its presence means "there is nowhere to go": address and coordinates have
+   * been removed, and the record must stay off area pages, since an area is
+   * derived from coordinates it no longer has.
+   */
+  serviceArea?: string;
   website?: string;
   domain?: string;
   rating?: number;

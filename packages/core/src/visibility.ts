@@ -167,7 +167,7 @@ export function domainOf(url: string): string | null {
  * is a different property with a different reason to exist, and crediting the
  * directory for a citation of the personal site would inflate the single number
  * this tool exists to report honestly. A suffix test would also hand a win to
- * `notdirectory.pooyagolchian.com.evil.test`.
+ * `notdirectory.example.com.evil.test`.
  */
 export function isOurDomain(url: string, site: string): boolean {
   const domain = domainOf(url);

@@ -23,14 +23,22 @@ export function toCardRow(business: Business): CardRow {
     key: business.placeId,
     href: `/business/${business.slug}`,
     title: business.title,
-    meta: [category, areaLabel(business.area)].filter(Boolean).join(" · "),
+    // A service-area business has no neighbourhood to name — its `area` is
+    // only the crawl tile that surfaced it (data/overrides.json).
+    meta: [
+      category,
+      business.serviceArea === undefined ? areaLabel(business.area) : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · "),
   };
   if (business.address) row.address = business.address;
   if (business.rating !== undefined) row.rating = business.rating.toFixed(1);
   if (business.reviews !== undefined) {
     row.reviews = business.reviews.toLocaleString();
   }
-  if (business.phoneRaw) row.phone = business.phoneRaw;
+  // No phone at all: this row is also the /api/search JSON, which anyone can
+  // page through. The number is revealed on the business page, on a click.
   return row;
 }
 

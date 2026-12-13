@@ -1,4 +1,5 @@
 import { isSupportedCountry } from "libphonenumber-js/max";
+import { nearestTile, nearestTileMatch } from "./nearest";
 import type {
   CityConfig,
   CityVerification,
@@ -39,15 +40,140 @@ export function isInCity(record: RawLocalResult, city: CityConfig): boolean {
   // No coordinates is not a reason to lose a record — city and country already
   // agree, and some valid listings simply omit GPS.
   if (!gps) return true;
-  if (city.boundingBoxes.length === 0) return true;
+  return inBoxes(gps.latitude, gps.longitude, city);
+}
 
+function inBoxes(lat: number, lng: number, city: CityConfig): boolean {
+  // An empty list means "no geographic check", the same reading isInCity
+  // gives it, so the two functions never disagree about a city's extent.
+  if (city.boundingBoxes.length === 0) return true;
   return city.boundingBoxes.some(
     (box) =>
-      gps.latitude >= box.minLat &&
-      gps.latitude <= box.maxLat &&
-      gps.longitude >= box.minLng &&
-      gps.longitude <= box.maxLng,
+      lat >= box.minLat &&
+      lat <= box.maxLat &&
+      lng >= box.minLng &&
+      lng <= box.maxLng,
   );
+}
+
+/**
+ * Decide which city a point belongs to, when more than one could claim it.
+ *
+ * Bounding boxes nominate, the nearest tile decides. The obvious rule — the
+ * first city whose boxes contain the point — fails in exactly the place this
+ * exists for, because the boxes overlap: Dubai's own box (24.75-25.36N,
+ * 54.85-55.65E) contains Al Nahda, Sharjah, so first-match would file every
+ * Sharjah border business under whichever city was listed first, and the
+ * answer would change when someone reordered a directory listing. The nearest
+ * tile across every candidate city is order-independent, and it is the same
+ * rule ADR 0011 already uses to pick the area within one city.
+ *
+ * The answer is only as good as the tiles near the border: a city with no
+ * tile close to it can lose a business that is really its own. That is why
+ * load.ts consults this only as a tie-break, after `isInCity` has applied the
+ * engine's own city name, which is the stronger signal.
+ *
+ * Null when no city's boxes contain the point, or no candidate has a tile —
+ * never "the closest city anyway", which would publish an Abu Dhabi business
+ * on a Dubai area page.
+ */
+export function assignCity(
+  lat: number,
+  lng: number,
+  cities: readonly CityConfig[],
+): string | null {
+  let best: { id: string; distance: number } | null = null;
+  for (const city of cities) {
+    if (!inBoxes(lat, lng, city)) continue;
+    const match = nearestTileMatch(lat, lng, city.tiles);
+    if (match === null) continue;
+    if (best === null || match.distance < best.distance) {
+      best = { id: city.id, distance: match.distance };
+    }
+  }
+  return best?.id ?? null;
+}
+
+/**
+ * The city a crawled record is published under, out of every city one load
+ * covers. Review Focus 2 of the multi-city plan: a border business can be
+ * returned by both Dubai's and Sharjah's crawls, and it must land in exactly
+ * one of them.
+ *
+ * `isInCity` decides first, so the engine's own city name stays the primary
+ * signal, exactly as in a single-city load — loading Dubai alone rejects the
+ * same records it always did. Only when two configs accept the same name does
+ * `assignCity` break the tie by coordinates. A tie that cannot be broken (no
+ * GPS) is a pair of configs claiming one place, and throws rather than filing
+ * the business under whichever config happened to be read first.
+ */
+export function cityForRecord(
+  record: RawLocalResult,
+  cities: readonly CityConfig[],
+): string | null {
+  const candidates = cities.filter((city) => isInCity(record, city));
+  if (candidates.length === 0) return null;
+  if (candidates.length === 1) return candidates[0]!.id;
+
+  const gps = record.gps_coordinates;
+  const chosen = gps
+    ? assignCity(gps.latitude, gps.longitude, candidates)
+    : null;
+  if (chosen === null) {
+    throw new Error(
+      `Business ${record.place_id ?? "(no place_id)"} (city ${JSON.stringify(record.city)}) is accepted by ${candidates.map((c) => c.id).join(" and ")}, and its coordinates cannot decide between them. Two city configs share a cityNames entry.`,
+    );
+  }
+  return chosen;
+}
+
+export interface Placement {
+  cityId: string;
+  area: string;
+  /** Found by one tile's query, located in another. Load reports the count. */
+  reassigned: boolean;
+}
+
+/**
+ * Place a crawled record: its city, then its area within that city.
+ *
+ * The area is the nearest of that city's own tiles (ADR 0011), never the
+ * nearest tile across every loaded city — Dubai and Sharjah both have an
+ * "al-nahda", and a Sharjah business closest to Dubai's Al Qusais tile must
+ * still land on a Sharjah page.
+ *
+ * Without GPS, the tile whose query surfaced the record is the fallback, but
+ * only if it is one of the assigned city's tiles: a border record surfaced by
+ * a Dubai query and accepted by Sharjah would otherwise be filed under a Dubai
+ * area id inside Sharjah. Failing that, the city id itself, as a one-city
+ * load always did.
+ */
+export function placeRecord(
+  record: RawLocalResult,
+  cities: readonly CityConfig[],
+  provenanceTileId?: string,
+): Placement | null {
+  const cityId = cityForRecord(record, cities);
+  if (cityId === null) return null;
+  const city = cities.find((c) => c.id === cityId)!;
+
+  const gps = record.gps_coordinates;
+  const geographic = gps
+    ? nearestTile(gps.latitude, gps.longitude, city.tiles)
+    : null;
+  const provenance =
+    provenanceTileId !== undefined &&
+    city.tiles.some((t) => t.id === provenanceTileId)
+      ? provenanceTileId
+      : undefined;
+  return {
+    cityId,
+    area: geographic ?? provenance ?? city.id,
+    reassigned:
+      geographic !== null &&
+      provenanceTileId !== undefined &&
+      geographic !== provenanceTileId,
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -48,21 +48,20 @@ export default async function SearchPage(props: PageProps<"/search">) {
       </h1>
 
       <div className="max-w-2xl">
-        <SearchBox initialQuery={query} />
+        {/* Focused when empty, because the header's search link lands here
+            and the field is the only thing on the page to do. */}
+        <SearchBox initialQuery={query} autoFocus={!query.trim()} />
       </div>
 
       {!query.trim() && (
         <p className="py-12 text-[var(--muted)]">
-          Type to search businesses, categories, neighbourhoods, or a phone
-          number.
+          Type to search businesses, categories or neighbourhoods.
         </p>
       )}
 
       {query.trim() && (
         <>
-          {/* Filters are dropped for a phone lookup — see searchView() for why
-              an exact-match answer is not something to offer facets on. */}
-          {!view.matchedByPhone && view.matches > 0 && (
+          {view.matches > 0 && (
             <SearchFilters
               query={query}
               filter={filter}
@@ -90,7 +89,6 @@ export default async function SearchPage(props: PageProps<"/search">) {
               total={view.filtered}
               matches={view.matches}
               hasFilters={view.hasFilters}
-              matchedByPhone={view.matchedByPhone}
               perPage={PAGE_SIZE}
               hrefForPage={hrefForPage}
               firstRow={slice.from}
@@ -104,13 +102,6 @@ export default async function SearchPage(props: PageProps<"/search">) {
               </p>
               <EmptyState view={view} />
             </>
-          )}
-
-          {view.matchedByPhone && (
-            <p className="mt-8 max-w-xl text-[var(--muted)]">
-              That number belongs to a business listing. Phone numbers are
-              stored in E.164 so a search matches however you type it.
-            </p>
           )}
         </>
       )}
@@ -148,10 +139,32 @@ function EmptyState({ view }: { view: ReturnType<typeof searchView> }) {
     );
   }
 
+  // The same two ways out the 404 offers. A query that matched nothing is the
+  // moment browsing beats guessing at another spelling.
   return (
-    <p className="py-12 text-[var(--muted)]">
-      Nothing matched &ldquo;{query}&rdquo;. Try a category like
-      &ldquo;restaurants&rdquo;, a neighbourhood, or a +971 number.
-    </p>
+    <div className="py-12">
+      <p className="text-[var(--muted)]">
+        Nothing matched &ldquo;{query}&rdquo;. Try a category like
+        &ldquo;restaurants&rdquo;, or a neighbourhood.
+      </p>
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+        <li>
+          <Link
+            href="/categories"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--muted)]"
+          >
+            Browse by category
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/areas"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--muted)]"
+          >
+            Browse by area
+          </Link>
+        </li>
+      </ul>
+    </div>
   );
 }

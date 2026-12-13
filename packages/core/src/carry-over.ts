@@ -35,6 +35,17 @@ export interface CarryOverOptions {
   maxUnseenDays?: number;
   /** The takedown list. Applied to BOTH inputs — see `mergeCarryOver`. */
   suppressed: ReadonlySet<string>;
+  /**
+   * The cities this load re-crawled. A previous record from any other city
+   * passes through untouched — not aged, not stamped, never retired.
+   *
+   * Each emirate is crawled on its own, so after a Sharjah crawl the Dubai
+   * records are absent from `fresh` because nobody asked for Dubai, not
+   * because Google stopped returning them. Ageing them would retire all of
+   * Dubai the first time a Sharjah load ran more than eight weeks after the
+   * last Dubai one. Omitted means every city is in scope, as before.
+   */
+  onlyCities?: ReadonlySet<string>;
 }
 
 /**
@@ -54,9 +65,24 @@ export interface CarryOverCounts {
   suppressed: number;
 }
 
+/** The part of `CarryOverCounts` that belongs to one city. */
+export interface CityCarryOverCounts {
+  fresh: number;
+  carried: number;
+  retired: number;
+}
+
 export interface CarryOverResult {
   businesses: Business[];
   counts: CarryOverCounts;
+  /**
+   * Keyed by `cityId`, so a merged UAE load can show that Dubai's numbers did
+   * not move when only Sharjah was re-crawled. Passed-through records are not
+   * in it: nothing happened to them.
+   */
+  byCity: Record<string, CityCarryOverCounts>;
+  /** Previous records outside `onlyCities`, kept exactly as they were. */
+  passedThrough: number;
 }
 
 /** An ISO string that `Date` cannot read would otherwise become NaN maths. */
@@ -129,7 +155,7 @@ export function mergeCarryOver(
   fresh: readonly Business[],
   options: CarryOverOptions,
 ): CarryOverResult {
-  const { now, suppressed } = options;
+  const { now, suppressed, onlyCities } = options;
   const maxUnseenDays = options.maxUnseenDays ?? DEFAULT_MAX_UNSEEN_DAYS;
   const nowMs = now.getTime();
   if (Number.isNaN(nowMs)) throw new Error("now is not a valid Date.");
@@ -143,6 +169,23 @@ export function mergeCarryOver(
 
   const freshById = byPlaceId(fresh, "fresh");
   const previousById = byPlaceId(previous, "previous");
+  const inScope = (b: Business) =>
+    onlyCities === undefined || onlyCities.has(b.cityId);
+
+  // A fresh record from a city this load did not crawl means the caller's
+  // scope and its records disagree. Merging anyway would age that city's
+  // previous records against a crawl that never covered them.
+  for (const record of freshById.values()) {
+    if (!inScope(record)) {
+      throw new Error(
+        `Fresh business ${record.placeId} is in ${JSON.stringify(record.cityId)}, which is outside onlyCities (${[...onlyCities!].join(", ")}).`,
+      );
+    }
+  }
+
+  const byCity: Record<string, CityCarryOverCounts> = {};
+  const cityCounts = (cityId: string): CityCarryOverCounts =>
+    (byCity[cityId] ??= { fresh: 0, carried: 0, retired: 0 });
 
   // Counted as a set of ids, so a takedown present in both inputs is one
   // honoured request rather than two.
@@ -156,24 +199,35 @@ export function mergeCarryOver(
     if (suppressed.has(id)) suppressedIds.add(id);
   }
 
-  const businesses: Business[] = freshKept.map((record) => ({
-    ...record,
-    lastSeenAt: stamp,
-  }));
+  const businesses: Business[] = freshKept.map((record) => {
+    cityCounts(record.cityId).fresh++;
+    return { ...record, lastSeenAt: stamp };
+  });
 
   let carried = 0;
   let retired = 0;
+  let passedThrough = 0;
   for (const record of previousKept) {
+    // Fresh wins even across cities: a border business published under Dubai
+    // and now returned by the Sharjah crawl is one record, the fresh one.
     if (freshById.has(record.placeId)) continue;
+    if (!inScope(record)) {
+      businesses.push({ ...record });
+      passedThrough++;
+      continue;
+    }
     const seen = timestampOf(record);
     if (seen === undefined) {
       businesses.push({ ...record, lastSeenAt: stamp });
       carried++;
+      cityCounts(record.cityId).carried++;
     } else if (nowMs - seen <= graceMs) {
       businesses.push({ ...record });
       carried++;
+      cityCounts(record.cityId).carried++;
     } else {
       retired++;
+      cityCounts(record.cityId).retired++;
     }
   }
 
@@ -186,10 +240,46 @@ export function mergeCarryOver(
       retired,
       suppressed: suppressedIds.size,
     },
+    byCity,
+    passedThrough,
   };
 }
 
+/**
+ * Loaded cities that have published businesses but no crawl output at all.
+ *
+ * `onlyCities` trusts the caller to name only cities this load has a crawl
+ * for. Naming a published city with no crawl output would put it in scope
+ * with nothing fresh and age every one of its businesses towards retirement —
+ * Review Focus 5 again, reached through a typo or a bare `--cities all`.
+ *
+ * Output that exists but yields nothing is not flagged: that is the crawl's
+ * own verdict, and the load prints it. Nor is a city with neither previous
+ * records nor output, a config nobody has crawled yet, which `--cities all`
+ * must tolerate.
+ */
+export function citiesWithoutCrawl(
+  cityIds: readonly string[],
+  previous: readonly Business[],
+  crawled: ReadonlySet<string>,
+): string[] {
+  const published = new Set(previous.map((b) => b.cityId));
+  return cityIds.filter((id) => published.has(id) && !crawled.has(id));
+}
+
 const REQUIRED_STRINGS = ["placeId", "slug", "title", "area"] as const;
+
+/**
+ * The city a record with no `cityId` belongs to.
+ *
+ * Named, and not a fork-friendly parameter, because it is a fact about one
+ * dataset rather than a setting: everything published before the UAE
+ * expansion was crawled from data/cities/dubai.json, and that dataset is the
+ * only one in existence without the field. Every record written since carries
+ * its own `cityId`, so this default is reached only on the first multi-city
+ * load and never again.
+ */
+export const LEGACY_CITY_ID = "dubai";
 
 /**
  * Parse the previous `businesses.json`, rejecting anything that is not one.
@@ -239,6 +329,13 @@ export function parseCarryOver(json: string): Business[] {
     ) {
       throw new Error(
         `Carry-over record ${index} has an unreadable lastSeenAt: ${JSON.stringify(record.lastSeenAt)}.`,
+      );
+    }
+    if (record.cityId === undefined) {
+      record.cityId = LEGACY_CITY_ID;
+    } else if (typeof record.cityId !== "string" || record.cityId === "") {
+      throw new Error(
+        `Carry-over record ${index} has an invalid cityId: ${JSON.stringify(record.cityId)}.`,
       );
     }
     const id = record.placeId as string;

@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { isInCity, parseCityConfig, verificationState } from "./city";
+import {
+  assignCity,
+  cityForRecord,
+  isInCity,
+  placeRecord,
+  parseCityConfig,
+  verificationState,
+} from "./city";
 import type { CityConfig, RawLocalResult } from "./types";
 
 // The point of this file: nothing about the filter is Dubai-specific any more.
@@ -456,5 +463,250 @@ describe("verificationState", () => {
 
   test("reports a verified block as verified", () => {
     expect(verificationState(cityWith(verified))).toBe("verified");
+  });
+});
+
+describe("assignCity", () => {
+  /**
+   * Review Focus 2. Dubai and Sharjah are one continuous urban area, and the
+   * real Dubai box (copied from data/cities/dubai.json) already contains Al
+   * Nahda, Sharjah. So "first box that contains the point" would file every
+   * border business under whichever city happened to be listed first. The
+   * boxes only nominate candidates; the nearest tile decides between them.
+   */
+  const tile = (id: string, lat: number, lng: number) => ({
+    id,
+    name: id,
+    lat,
+    lng,
+    zoom: 15,
+    density: "medium" as const,
+  });
+
+  const dubaiWithTiles: CityConfig = {
+    ...dubai,
+    tiles: [
+      tile("deira", 25.2697, 55.3095),
+      // Dubai has its own Al Nahda, on its side of the border. Review Focus 1.
+      tile("al-nahda", 25.2905, 55.3689),
+      tile("al-qusais", 25.28, 55.38),
+    ],
+  };
+
+  // Hand-built: data/cities/sharjah.json does not exist yet, and this test
+  // must not depend on a generated file.
+  const sharjah: CityConfig = {
+    id: "sharjah",
+    name: "Sharjah",
+    countryCode: "AE",
+    phoneRegion: "AE",
+    cityNames: ["sharjah"],
+    boundingBoxes: [
+      { minLat: 25.25, maxLat: 25.45, minLng: 55.36, maxLng: 55.65 },
+    ],
+    tiles: [
+      tile("al-nahda", 25.3045, 55.3875),
+      tile("al-majaz", 25.3245, 55.3855),
+    ],
+    categories: [],
+  };
+
+  test("Al Nahda, Sharjah (25.30, 55.39) is sharjah, not dubai", () => {
+    expect(assignCity(25.3, 55.39, [dubaiWithTiles, sharjah])).toBe("sharjah");
+  });
+
+  test("the answer does not depend on the order the cities are listed in", () => {
+    expect(assignCity(25.3, 55.39, [sharjah, dubaiWithTiles])).toBe("sharjah");
+    expect(assignCity(25.282, 55.378, [sharjah, dubaiWithTiles])).toBe("dubai");
+  });
+
+  test("a point only one city's box contains goes to that city", () => {
+    // Deira is outside the Sharjah box altogether.
+    expect(assignCity(25.2697, 55.3095, [sharjah, dubaiWithTiles])).toBe(
+      "dubai",
+    );
+  });
+
+  test("a point in no city's box is null, not the nearest city", () => {
+    // Abu Dhabi. Filing it under Dubai's nearest tile would publish it on a
+    // Dubai area page.
+    expect(assignCity(24.4539, 54.3773, [dubaiWithTiles, sharjah])).toBeNull();
+  });
+
+  test("a candidate with no tiles loses to one that has them", () => {
+    const empty: CityConfig = { ...sharjah, id: "empty", tiles: [] };
+    expect(assignCity(25.3, 55.39, [empty, sharjah])).toBe("sharjah");
+  });
+
+  test("a city with no boxes is a candidate everywhere, as in isInCity", () => {
+    // isInCity treats an empty box list as "no geographic check"; this keeps
+    // the two consistent, and the nearest tile still decides.
+    const unboxed: CityConfig = { ...sharjah, boundingBoxes: [] };
+    expect(assignCity(25.3, 55.39, [dubaiWithTiles, unboxed])).toBe("sharjah");
+  });
+});
+
+describe("cityForRecord", () => {
+  /**
+   * Which city a crawled record is published under, across every city a load
+   * covers. The engine's own city name decides first (it is why isInCity
+   * exists); coordinates break a tie only when two configs accept the name.
+   */
+  const tile = (id: string, lat: number, lng: number) => ({
+    id,
+    name: id,
+    lat,
+    lng,
+    zoom: 15,
+    density: "medium" as const,
+  });
+  const dubaiTiled: CityConfig = {
+    ...dubai,
+    tiles: [
+      tile("al-nahda", 25.2905, 55.3689),
+      tile("al-qusais", 25.28, 55.38),
+    ],
+  };
+  const sharjah: CityConfig = {
+    id: "sharjah",
+    name: "Sharjah",
+    countryCode: "AE",
+    phoneRegion: "AE",
+    cityNames: ["sharjah"],
+    boundingBoxes: [
+      { minLat: 25.25, maxLat: 25.45, minLng: 55.36, maxLng: 55.65 },
+    ],
+    tiles: [tile("al-nahda", 25.3045, 55.3875)],
+    categories: [],
+  };
+  const atNahda = { gps_coordinates: { latitude: 25.3, longitude: 55.39 } };
+
+  test("a Sharjah listing inside Dubai's box is sharjah", () => {
+    expect(
+      cityForRecord(listing({ ...atNahda, city: "Sharjah" }), [
+        dubaiTiled,
+        sharjah,
+      ]),
+    ).toBe("sharjah");
+  });
+
+  test("a Dubai listing at the same point stays dubai: the name outranks the map", () => {
+    expect(
+      cityForRecord(listing({ ...atNahda, city: "Dubai" }), [
+        dubaiTiled,
+        sharjah,
+      ]),
+    ).toBe("dubai");
+  });
+
+  test("a listing no loaded city accepts is null", () => {
+    // Loading Dubai alone: a Sharjah listing is rejected, as it always was.
+    expect(
+      cityForRecord(listing({ ...atNahda, city: "Sharjah" }), [dubaiTiled]),
+    ).toBeNull();
+  });
+
+  test("two configs that accept the same name are split by coordinates", () => {
+    const greater: CityConfig = { ...sharjah, cityNames: ["dubai"] };
+    expect(
+      cityForRecord(listing({ ...atNahda, city: "Dubai" }), [
+        dubaiTiled,
+        greater,
+      ]),
+    ).toBe("sharjah");
+  });
+
+  test("a tie that coordinates cannot break throws, naming both cities", () => {
+    const greater: CityConfig = { ...sharjah, cityNames: ["dubai"] };
+    const noGps = listing({ city: "Dubai" });
+    delete noGps.gps_coordinates;
+    expect(() => cityForRecord(noGps, [dubaiTiled, greater])).toThrow(
+      /dubai.*sharjah/,
+    );
+  });
+});
+
+describe("placeRecord", () => {
+  /**
+   * City, then area within that city's tiles only. Both configs below have an
+   * "al-nahda" tile (Review Focus 1), so an area id alone never says which.
+   */
+  const tile = (id: string, lat: number, lng: number) => ({
+    id,
+    name: id,
+    lat,
+    lng,
+    zoom: 15,
+    density: "medium" as const,
+  });
+  const dubaiTiled: CityConfig = {
+    ...dubai,
+    tiles: [
+      tile("deira", 25.2697, 55.3095),
+      tile("al-nahda", 25.2905, 55.3689),
+      tile("al-qusais", 25.28, 55.38),
+    ],
+  };
+  const sharjah: CityConfig = {
+    id: "sharjah",
+    name: "Sharjah",
+    countryCode: "AE",
+    phoneRegion: "AE",
+    cityNames: ["sharjah"],
+    boundingBoxes: [
+      { minLat: 25.25, maxLat: 25.45, minLng: 55.36, maxLng: 55.65 },
+    ],
+    tiles: [
+      tile("al-nahda", 25.3045, 55.3875),
+      tile("al-majaz", 25.3245, 55.3855),
+    ],
+    categories: [],
+  };
+  const both = [dubaiTiled, sharjah];
+
+  test("a Sharjah listing nearest Dubai's tiles still gets a Sharjah area", () => {
+    // 25.285, 55.375 is closer to Dubai's al-qusais than to any Sharjah tile.
+    // Its area must come from Sharjah's tiles, or it lands on a Dubai page.
+    const record = listing({
+      city: "Sharjah",
+      gps_coordinates: { latitude: 25.285, longitude: 55.375 },
+    });
+    expect(placeRecord(record, both, "al-qusais")).toEqual({
+      cityId: "sharjah",
+      area: "al-nahda",
+      reassigned: true,
+    });
+  });
+
+  test("the nearest tile decides over the tile that surfaced it (ADR 0011)", () => {
+    const record = listing({
+      gps_coordinates: { latitude: 25.27, longitude: 55.31 },
+    });
+    expect(placeRecord(record, both, "al-qusais")).toEqual({
+      cityId: "dubai",
+      area: "deira",
+      reassigned: true,
+    });
+    expect(placeRecord(record, both, "deira")?.reassigned).toBe(false);
+  });
+
+  test("no GPS: provenance is used only when it is a tile of the assigned city", () => {
+    const noGps = listing({ city: "Sharjah" });
+    delete noGps.gps_coordinates;
+    expect(placeRecord(noGps, both, "al-majaz")).toEqual({
+      cityId: "sharjah",
+      area: "al-majaz",
+      reassigned: false,
+    });
+    // Surfaced by Dubai's deira tile, but Sharjah has no deira.
+    expect(placeRecord(noGps, both, "deira")).toEqual({
+      cityId: "sharjah",
+      area: "sharjah",
+      reassigned: false,
+    });
+  });
+
+  test("a record no loaded city accepts is null", () => {
+    expect(placeRecord(listing({ city: "Ajman" }), both, "deira")).toBeNull();
   });
 });

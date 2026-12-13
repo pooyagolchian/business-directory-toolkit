@@ -8,8 +8,8 @@
  * its own structured data.
  *
  * Environment-driven for the same reason DIRECTORY_CITY is (ADR 0005): a city
- * is data, and so is the host it is served from. The default keeps the
- * reference deployment working with no configuration.
+ * is data, and so is the host it is served from. The default is a placeholder:
+ * set DIRECTORY_SITE_URL to the deployment's real origin.
  *
  * No trailing slash, so `${SITE_URL}${path}` is always correct for a path that
  * begins with one.
@@ -31,7 +31,7 @@ function override(value: string | undefined, fallback: string): string {
 
 export const SITE_URL = override(
   process.env.DIRECTORY_SITE_URL,
-  "https://directory.pooyagolchian.com",
+  "https://directory.example.com",
 ).replace(/\/+$/, "");
 
 /**

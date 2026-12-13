@@ -79,7 +79,7 @@ flowchart TD
   prov["Area = the tile whose query found it"]
   incity{"country_code and city match the city config?"}
   phone{"Phone parses, and belongs to the city region?"}
-  e164["phoneE164 stored, joins the phone index<br/>92.2% of listings, and that is a ceiling"]
+  e164["phoneE164 stored, in canonical form<br/>92.2% of listings, and that is a ceiling"]
   nophone["No usable phone. The listing is still published."]
   tax{"Any of its category strings in taxonomy-map.json?"}
   mapped["l1, l2 and an optional l3 assigned — earns a browse page"]
@@ -124,8 +124,7 @@ committed in the [file header](../packages/pipeline/src/cli/load.ts) rather than
 lost in a commit message.
 
 That last gate label is itself a residual Dubai-ism, alongside the web-layer
-ones listed at the top: `load.ts` hardcodes `AE` in the label and prints
-`Rejected non-Dubai` beside it, even though the filter it reports on reads
+ones listed at the top: `load.ts` hardcodes `AE` in the label, even though the filter it reports on reads
 `countryCode` out of the city config. The gate is city-agnostic; its wording is
 not yet.
 

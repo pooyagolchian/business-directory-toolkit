@@ -130,28 +130,34 @@ export default async function CategoryPage({
       )}
 
       <section className="mt-12">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl">
-          Top rated
-        </h2>
-        <p className="mt-2 mb-5 text-sm text-[var(--muted)]">
-          {/*
-            This said "Most reviewed", and it was false. The rows come from
-            byRank(), which orders by a credibility-weighted rating (ADR 0010),
-            not by review count. Measured on /category/restaurants: 73 of the 120
-            rows shown are NOT among the 120 most reviewed, and the top row has
-            3,895 reviews against 32,881 for the actual leader — so the heading
-            described an ordering the page has never used.
-          */}
-          Showing {Math.min(businesses.length, PAGE_SIZE)} of{" "}
-          {facet.count.toLocaleString()}, ranked by rating and weighted for
-          review volume — so a 4.9 from 400 reviews outranks a 4.9 from four.
-          Narrow by neighbourhood above, or filter this list.
-        </p>
+        {/*
+          The heading is rendered by the list, because it follows the sort:
+          "Listings" by default, "Top rated" only once the reader sorts by
+          rating. It was a fixed "Top rated" over a list ordered by byRank() —
+          and before that "Most reviewed", which was false the same way:
+          measured on /category/restaurants, 73 of the 120 rows shown are NOT
+          among the 120 most reviewed (ADR 0010).
+        */}
         <FilterableBusinessList
           rows={rows}
           noun="shown"
-          placeholder={`Filter ${facet.label.toLowerCase()} by name, area, or phone`}
+          heading="visible"
+          intro={
+            <p>
+              Showing {rows.length} of {facet.count.toLocaleString()}, ranked by
+              rating and weighted for review volume — so a 4.9 from 400 reviews
+              outranks a 4.9 from four. Narrow by neighbourhood above, or filter
+              this list.
+            </p>
+          }
+          placeholder={`Filter the ${rows.length} shown`}
           searchAllHref={`/search?q=${encodeURIComponent(facet.label)}`}
+          facetLinks={areaFacets.map((a) => ({
+            label: `${facet.label} in ${a.label}`,
+            match: a.label,
+            href: `/area/${a.slug}/${l2}`,
+            count: a.count,
+          }))}
         />
       </section>
       <Faq entries={faq} />

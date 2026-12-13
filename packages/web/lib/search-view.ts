@@ -40,8 +40,6 @@ export interface SearchView {
   query: string;
   filter: BusinessFilter;
   sort: SortKey;
-  /** True when the query was read as a phone number rather than a name. */
-  matchedByPhone: boolean;
   /** Matches before filtering — the denominator on the count line. */
   matches: number;
   /** Matches after filtering. */
@@ -80,11 +78,7 @@ export function searchView(
   const result = search(query);
   const sort = parseSortKey(params[SEARCH_PARAMS.sort]);
 
-  // A phone lookup is already the whole answer — one or two exact matches — so
-  // the filters are dropped rather than applied to it. Offering six rows of
-  // chips above a single result would be noise, and applying a filter the page
-  // does not display is worse: it would hide the listing without saying why.
-  const filter = result.matchedByPhone ? {} : parseFilter(params);
+  const filter = parseFilter(params);
 
   const faceted = facetSearch(result.businesses, filter);
   const sorted = sortBusinesses(faceted.items, sort, rankPrior());
@@ -102,7 +96,6 @@ export function searchView(
     query,
     filter,
     sort,
-    matchedByPhone: result.matchedByPhone,
     matches: result.total,
     filtered: faceted.total,
     // Neighbourhood names live in the city config, which core cannot read

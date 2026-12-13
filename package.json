@@ -5,7 +5,6 @@
   "description": "Open-source TypeScript toolkit for building a local business directory for any city, on SearchApi's Google Maps engine. A city is a JSON file, not a code change.",
   "license": "MIT",
   "author": "Pooya Golchian <hello@pooyagolchian.com> (https://pooyagolchian.com)",
-  "homepage": "https://directory.pooyagolchian.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/pooyagolchian/business-directory-toolkit.git"
@@ -35,7 +34,8 @@
     "cities": "tsx packages/pipeline/src/cli/cities.ts",
     "dataset:push": "node scripts/dataset.mjs push",
     "dataset:pull": "node scripts/dataset.mjs pull",
-    "visibility": "tsx packages/pipeline/src/cli/visibility.ts"
+    "visibility": "tsx packages/pipeline/src/cli/visibility.ts",
+    "include": "tsx packages/pipeline/src/cli/include.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

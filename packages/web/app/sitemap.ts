@@ -27,6 +27,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/categories`, lastModified: now, priority: 0.8 },
     { url: `${BASE}/areas`, lastModified: now, priority: 0.8 },
     { url: `${BASE}/about`, lastModified: now, priority: 0.3 },
+    // Submitted so the takedown route is findable from search too: a business
+    // owner looking for "remove my listing" should land on the policy.
+    { url: `${BASE}/terms`, lastModified: now, priority: 0.2 },
+    { url: `${BASE}/privacy`, lastModified: now, priority: 0.2 },
   ];
 
   // Filtered on the same threshold as the money pages below. Submitting a URL

@@ -1,0 +1,4 @@
+# Firecrawl fixtures
+
+- `elemental-search.json` — synthetic, replace with a recorded response after the first approved run. Hand-built from the documented `businesses/search` response shape; the place ids, feature ids, coordinates, rating, review count, categories and address format are placeholders, and phone and website are deliberately null rather than invented for a real business.
+- `elemental-search.recorded.json` — a real `businesses/search` response, recorded on 2026-12-13 from an approved 10-credit run (business listing data only; checked for keys and account identifiers before committing). It settled the shapes the synthetic fixture guessed: `maps_url` carries no `cid=` (the CID is read from `feature_id`), addresses use " - " separators, and `opening_hours` is a dated list of `{ day, hours[] }`.

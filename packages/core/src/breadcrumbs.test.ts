@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { breadcrumbJsonLd } from "./breadcrumbs";
 
-const BASE = "https://directory.pooyagolchian.com";
+const BASE = "https://directory.example.com";
 
 /**
  * The visible breadcrumb and its markup are built from one array, so the two

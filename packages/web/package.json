@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "bundle-data": "node scripts/bundle-data.mjs",
+    "check:phones": "node scripts/check-no-phones.mjs",
     "prebuild": "node scripts/bundle-data.mjs",
     "predev": "node scripts/bundle-data.mjs"
   },

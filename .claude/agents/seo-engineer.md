@@ -40,7 +40,9 @@ Use `generateSitemaps()` to split at Google's 50,000-URL limit.
 ## Structured data
 
 `LocalBusiness` JSON-LD on business pages, using only fields actually held:
-name, address, telephone (E.164), geo, openingHoursSpecification, url.
+name, address, geo, openingHoursSpecification, url. **Never `telephone`**: phone
+numbers are revealed on a click from an obfuscated token so crawlers cannot
+harvest them (ADR 0009, amendment 2026-12-13).
 `BreadcrumbList` on every page. `ItemList` on category and area pages.
 
 **Never emit `aggregateRating` from Google's rating.** It is Google's data, not

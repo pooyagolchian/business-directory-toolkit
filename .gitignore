@@ -78,3 +78,7 @@ packages/web/.data/
 # addresses). In git history they would be the dataset as images, beyond the
 # reach of the suppression list. See docs/adr/0002-do-not-redistribute-the-dataset.md.
 .verify/
+
+# Planning and legal working notes stay local — never published.
+docs/superpowers/
+docs/legal/

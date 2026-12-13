@@ -1,0 +1,58 @@
+{
+  "success": true,
+  "scrape_id": "synthetic-scrape-id",
+  "data": {
+    "alexandria": [
+      {
+        "provider": "firecrawl-maps",
+        "capability": "businesses/search",
+        "creditsCost": 10,
+        "data": {
+          "results": [
+            {
+              "name": "ELEMENTAL Day Surgical Center",
+              "place_id": "ChIJSYNTHETICELEMENTALDAYSURG",
+              "feature_id": "0x3e5f430000000001:0x7803219e52d48dc4",
+              "maps_url": "https://maps.google.com/?cid=8647792673359695300",
+              "name_match": "exact",
+              "address": "Jumeirah St - Jumeirah 1 - Dubai - United Arab Emirates",
+              "latitude": 25.2235,
+              "longitude": 55.2587,
+              "phone": null,
+              "phone_e164": null,
+              "website": null,
+              "rating": 4.9,
+              "review_count": 120,
+              "categories": ["Surgical center", "Medical clinic"],
+              "business_status": "operational",
+              "opening_hours": null,
+              "timezone": "Asia/Dubai"
+            },
+            {
+              "name": "Elemental Gym",
+              "place_id": "ChIJSYNTHETICELEMENTALGYM0000",
+              "feature_id": "0x3e5f430000000002:0x00000000000000ff",
+              "maps_url": "https://maps.google.com/?cid=255",
+              "name_match": "none",
+              "address": "Al Wasl Rd - Jumeirah 1 - Dubai - United Arab Emirates",
+              "latitude": 25.2201,
+              "longitude": 55.2612,
+              "phone": null,
+              "phone_e164": null,
+              "website": null,
+              "rating": 4.5,
+              "review_count": 30,
+              "categories": ["Gym"],
+              "business_status": "operational",
+              "opening_hours": null,
+              "timezone": "Asia/Dubai"
+            }
+          ],
+          "next_cursor": null,
+          "has_more": false
+        }
+      }
+    ],
+    "creditsCost": 10
+  }
+}

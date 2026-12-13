@@ -28,7 +28,8 @@ export interface CardRow {
   /** Formatted for display: "4.8" and "20,389". */
   rating?: string;
   reviews?: string;
-  phone?: string;
+  // Deliberately no `phone`: see toCardRow. Leaving the field off the type
+  // makes putting one back a compile error rather than a review comment.
 }
 
 /**
@@ -81,11 +82,6 @@ export function BusinessRow({ row }: { row: CardRow }) {
                   ({row.reviews})
                 </span>
               )}
-            </p>
-          )}
-          {row.phone && (
-            <p className="tabular mt-1.5 text-sm text-[var(--muted)]">
-              {row.phone}
             </p>
           )}
         </div>

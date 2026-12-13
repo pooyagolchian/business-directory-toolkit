@@ -31,7 +31,15 @@ export function toRow(b: Business): ListRow {
     key: b.placeId,
     href: `/business/${b.slug}`,
     title: b.title,
-    meta: [b.l3, b.l2, areaLabel(b.area)].filter(Boolean).join(" · "),
+    // A service-area business has no neighbourhood to name — its `area` is
+    // only the crawl tile that surfaced it (data/overrides.json).
+    meta: [
+      b.l3,
+      b.l2,
+      b.serviceArea === undefined ? areaLabel(b.area) : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · "),
     rank: rankScore(b.rating, b.reviews, rankPrior()),
   };
   if (b.address) row.detail = b.address;
@@ -43,7 +51,10 @@ export function toRow(b: Business): ListRow {
     row.reviews = b.reviews.toLocaleString();
     row.reviewsValue = b.reviews;
   }
-  if (b.phoneRaw) row.phone = b.phoneRaw;
+  // No phone, published or not. A row is a client component's prop, so it is
+  // serialised into the page even where nothing renders it, and a list page of
+  // 120 rows was a ready-made harvest. The business page reveals the number on
+  // a click (lib/phone-token.ts).
   return row;
 }
 

@@ -1,0 +1,401 @@
+{
+  "id": "abu-dhabi",
+  "name": "Abu Dhabi",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": ["abu dhabi", "أبو ظبي"],
+  "boundingBoxes": [
+    {
+      "minLat": 24.2790331,
+      "maxLat": 24.603854,
+      "minLng": 54.2951553,
+      "maxLng": 54.7678784
+    }
+  ],
+  "tiles": [
+    {
+      "id": "al-danah",
+      "name": "Al Danah",
+      "lat": 24.4885156,
+      "lng": 54.3696641,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-zahiyah",
+      "name": "Al Zahiyah",
+      "lat": 24.5015592,
+      "lng": 54.3771958,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-hisn",
+      "name": "Al Hisn",
+      "lat": 24.4802063,
+      "lng": 54.3534636,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-markaziyah-west",
+      "name": "Al Markaziyah West",
+      "lat": 24.4781158,
+      "lng": 54.3483658,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-wahda",
+      "name": "Al Wahda",
+      "lat": 24.4686219,
+      "lng": 54.3763176,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-khalidiyah",
+      "name": "Al Khalidiyah",
+      "lat": 24.4707638,
+      "lng": 54.3411469,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-karamah",
+      "name": "Al Karamah",
+      "lat": 24.4653001,
+      "lng": 54.371509,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-khubeirah",
+      "name": "Al Khubeirah",
+      "lat": 24.4652473,
+      "lng": 54.3368301,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-manhal",
+      "name": "Al Manhal",
+      "lat": 24.4659397,
+      "lng": 54.3653941,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-musalla",
+      "name": "Al Musalla",
+      "lat": 24.4561251,
+      "lng": 54.3761405,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-nahyan-camp",
+      "name": "Al Nahyan Camp",
+      "lat": 24.4687418,
+      "lng": 54.3891243,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "marina-square",
+      "name": "Marina Square",
+      "lat": 24.4913018,
+      "lng": 54.3944203,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-maryah-island",
+      "name": "Al Maryah Island",
+      "lat": 24.5029261,
+      "lng": 54.3896411,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "yas-island",
+      "name": "Yas Island",
+      "lat": 24.4910543,
+      "lng": 54.5986172,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "hadbat-al-zafaranah",
+      "name": "Hadbat Al Za'faranah",
+      "lat": 24.4437116,
+      "lng": 54.4067859,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-aman",
+      "name": "Al Aman",
+      "lat": 24.4319904,
+      "lng": 54.4265503,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-rawdhat",
+      "name": "Al Rawdhat",
+      "lat": 24.4193462,
+      "lng": 54.4635713,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "danat-abu-dhabi",
+      "name": "Danat Abu Dhabi",
+      "lat": 24.4300331,
+      "lng": 54.4351042,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-safarat",
+      "name": "Al Safarat",
+      "lat": 24.4247371,
+      "lng": 54.4358055,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-maha-residential-complex",
+      "name": "Al Maha Residential Complex",
+      "lat": 24.4287938,
+      "lng": 54.4484851,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-mushrif",
+      "name": "Al Mushrif",
+      "lat": 24.4400391,
+      "lng": 54.387989,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-rayhan",
+      "name": "Al Rayhan",
+      "lat": 24.439446,
+      "lng": 54.4237984,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-matar",
+      "name": "Al Matar",
+      "lat": 24.4352701,
+      "lng": 54.4406788,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-sa-adah",
+      "name": "Al Sa' adah",
+      "lat": 24.4397656,
+      "lng": 54.4294023,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-zahraa",
+      "name": "Al Zahraa",
+      "lat": 24.4391653,
+      "lng": 54.435218,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "palms-oasis",
+      "name": "Palms Oasis",
+      "lat": 24.427313,
+      "lng": 54.4216419,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "rihan-heights",
+      "name": "Rihan Heights",
+      "lat": 24.413497,
+      "lng": 54.4626721,
+      "zoom": 13,
+      "density": "sparse"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "hair salons",
+      "tier": "broad"
+    },
+    {
+      "q": "fast food",
+      "tier": "broad"
+    },
+    {
+      "q": "convenience stores",
+      "tier": "broad"
+    },
+    {
+      "q": "cafes",
+      "tier": "broad"
+    },
+    {
+      "q": "clothing stores",
+      "tier": "broad"
+    },
+    {
+      "q": "mobile phone shops",
+      "tier": "broad"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "broad"
+    },
+    {
+      "q": "laundry",
+      "tier": "broad"
+    },
+    {
+      "q": "travel agencies",
+      "tier": "broad"
+    },
+    {
+      "q": "supermarkets",
+      "tier": "standard"
+    },
+    {
+      "q": "print shops",
+      "tier": "standard"
+    },
+    {
+      "q": "banks",
+      "tier": "standard"
+    },
+    {
+      "q": "car rental",
+      "tier": "standard"
+    },
+    {
+      "q": "beauty salons",
+      "tier": "standard"
+    },
+    {
+      "q": "hardware stores",
+      "tier": "standard"
+    },
+    {
+      "q": "computer stores",
+      "tier": "standard"
+    },
+    {
+      "q": "photo studios",
+      "tier": "standard"
+    },
+    {
+      "q": "sweet shops",
+      "tier": "standard"
+    },
+    {
+      "q": "furniture stores",
+      "tier": "standard"
+    },
+    {
+      "q": "exchange houses",
+      "tier": "standard"
+    },
+    {
+      "q": "greengrocers",
+      "tier": "standard"
+    },
+    {
+      "q": "bakeries",
+      "tier": "standard"
+    },
+    {
+      "q": "opticians",
+      "tier": "standard"
+    },
+    {
+      "q": "florists",
+      "tier": "standard"
+    },
+    {
+      "q": "stationery shops",
+      "tier": "standard"
+    },
+    {
+      "q": "clinics",
+      "tier": "standard"
+    },
+    {
+      "q": "department stores",
+      "tier": "standard"
+    },
+    {
+      "q": "gift shops",
+      "tier": "standard"
+    },
+    {
+      "q": "hotels",
+      "tier": "standard"
+    },
+    {
+      "q": "hospitals",
+      "tier": "niche"
+    },
+    {
+      "q": "electronics stores",
+      "tier": "niche"
+    },
+    {
+      "q": "jewellery stores",
+      "tier": "niche"
+    },
+    {
+      "q": "cosmetics stores",
+      "tier": "niche"
+    },
+    {
+      "q": "car dealerships",
+      "tier": "niche"
+    },
+    {
+      "q": "bicycle shops",
+      "tier": "niche"
+    },
+    {
+      "q": "gyms",
+      "tier": "niche"
+    },
+    {
+      "q": "butchers",
+      "tier": "niche"
+    },
+    {
+      "q": "shoe stores",
+      "tier": "niche"
+    },
+    {
+      "q": "bars",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  }
+}

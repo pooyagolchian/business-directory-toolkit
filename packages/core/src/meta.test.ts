@@ -157,4 +157,29 @@ describe("businessDescription", () => {
     expect(out).not.toMatch(/ {2}/);
     expect(out).toBe(out.trim());
   });
+
+  describe("with no neighbourhood", () => {
+    // A service-area business (data/overrides.json) has no premises, so it
+    // has no neighbourhood either — only the crawl tile that surfaced it.
+    const mobile = {
+      title: "ProFit Swimming School Dubai",
+      what: "Schools",
+      city: "Dubai",
+      phoneRaw: "+971 52 669 4225",
+    };
+
+    test("places it in the city alone", () => {
+      expect(businessDescription(mobile)).toBe(
+        "ProFit Swimming School Dubai — Schools in Dubai. Phone +971 52 669 4225.",
+      );
+    });
+
+    test("names the city once when unclassified too", () => {
+      const { what: _what, ...unclassified } = mobile;
+      void _what;
+      expect(businessDescription(unclassified)).toBe(
+        "ProFit Swimming School Dubai — Dubai. Phone +971 52 669 4225.",
+      );
+    });
+  });
 });

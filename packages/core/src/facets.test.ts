@@ -26,12 +26,22 @@ let seq = 0;
  * `placeId` is generated rather than passed, because nothing here is ever
  * looked up by id and every test would otherwise carry the same noise.
  */
+/** A landline, which publicPhone always publishes — so presence counts it. */
+function landline(e164: string) {
+  return {
+    phoneRaw: `0${e164.slice(4)}`,
+    phoneE164: e164,
+    phoneType: "landline" as const,
+  };
+}
+
 function b(fields: Partial<Business> = {}): Business {
   seq += 1;
   return {
     placeId: `place-${seq}`,
     slug: `slug-${seq}`,
     title: `Business ${seq}`,
+    cityId: "dubai",
     area: "downtown",
     types: [],
     ...fields,
@@ -112,12 +122,41 @@ describe("facetSearch — filtering", () => {
 
   test("treats presence filters as AND, not OR", () => {
     const all = [
-      b({ phoneE164: "+97145776680", website: "https://example.com" }),
-      b({ phoneE164: "+97145776681" }),
+      b({
+        phoneRaw: "04 577 6680",
+        phoneE164: "+97145776680",
+        phoneType: "landline",
+        website: "https://example.com",
+      }),
+      b({
+        phoneRaw: "04 577 6681",
+        phoneE164: "+97145776681",
+        phoneType: "landline",
+      }),
       b({ website: "https://example.org" }),
     ];
     const result = facetSearch(all, { has: ["phone", "website"] });
     expect(result.items).toHaveLength(1);
+  });
+
+  test("counts only a phone the site publishes as having one", () => {
+    // A mobile with no website is hidden on the page (publicPhone). Letting
+    // "Has phone" match it would return a row that shows no number, and its
+    // count would say how many hidden numbers the dataset holds.
+    const all = [
+      b({
+        phoneRaw: "04 577 6680",
+        phoneE164: "+97145776680",
+        phoneType: "landline",
+      }),
+      b({
+        phoneRaw: "052 669 4225",
+        phoneE164: "+971526694225",
+        phoneType: "mobile",
+      }),
+    ];
+    const result = facetSearch(all, { has: ["phone"] });
+    expect(result.items.map((x) => x.phoneE164)).toEqual(["+97145776680"]);
   });
 
   test("counts an empty opening-hours object as no hours", () => {
@@ -341,9 +380,9 @@ describe("facetSearch — facet counts", () => {
     // reach by clicking. Each chip is counted with the OTHER groups applied,
     // the already-selected presence keys kept, and its own key added.
     const all = [
-      b({ phoneE164: "+97145776680" }),
+      b(landline("+97145776680")),
       b({ website: "https://example.com" }),
-      b({ phoneE164: "+97145776681", website: "https://example.org" }),
+      b({ ...landline("+97145776681"), website: "https://example.org" }),
     ];
     const result = facetSearch(all, { has: ["phone"] });
     const counts = Object.fromEntries(
@@ -358,8 +397,8 @@ describe("facetSearch — facet counts", () => {
 
   test("still narrows presence counts by the other filter groups", () => {
     const all = [
-      b({ area: "downtown", phoneE164: "+97145776680" }),
-      b({ area: "deira", phoneE164: "+97145776681" }),
+      b({ area: "downtown", ...landline("+97145776680") }),
+      b({ area: "deira", ...landline("+97145776681") }),
     ];
     const result = facetSearch(all, { area: "downtown" });
     expect(result.facets.has.find((f) => f.value === "phone")?.count).toBe(1);
@@ -383,6 +422,39 @@ describe("facetSearch — facet counts", () => {
     const result = facetSearch(all, noFilter);
     expect(result.facets.rating.map((f) => f.value)).toEqual(["4", "4.5"]);
     expect(result.facets.rating.every((f) => f.count === 0)).toBe(true);
+  });
+});
+
+describe("facetSearch — service-area businesses", () => {
+  // ProFit Swimming School after its override: `area` is still the crawl tile
+  // that surfaced it, but it has no premises there to visit.
+  const corpus = [
+    b({ l2: "Schools", area: "al-barsha" }),
+    b({
+      l2: "Schools",
+      area: "al-barsha",
+      serviceArea: "Dubai, UAE — mobile service, by appointment",
+    }),
+  ];
+
+  test("an area filter does not return them", () => {
+    const result = facetSearch(corpus, { area: "al-barsha" });
+    expect(result.items.map((x) => x.serviceArea)).toEqual([undefined]);
+  });
+
+  test("the area facet does not count them", () => {
+    const result = facetSearch(corpus, noFilter);
+    expect(result.facets.area).toEqual([
+      expect.objectContaining({ value: "al-barsha", count: 1 }),
+    ]);
+  });
+
+  test("they still match with no area filter, and count in their category", () => {
+    const result = facetSearch(corpus, noFilter);
+    expect(result.items).toHaveLength(2);
+    expect(result.facets.category).toEqual([
+      expect.objectContaining({ value: "schools", count: 2 }),
+    ]);
   });
 });
 

@@ -1,0 +1,113 @@
+{
+  "success": true,
+  "data": {
+    "alexandria": [
+      {
+        "provider": "firecrawl-maps",
+        "capability": "businesses/search",
+        "data": {
+          "count": 1,
+          "dropped_outside_area": 0,
+          "has_more": false,
+          "next_cursor": null,
+          "observed_at_ms": 1797184797861,
+          "query": "ELEMENTAL Day Surgical Center Jumeirah Dubai",
+          "results": [
+            {
+              "address": "113 Jumeira St - Jumeira First - Jumeirah - Dubai",
+              "address_lines": [
+                "113 Jumeira St",
+                "Jumeira First - Jumeirah - Dubai"
+              ],
+              "business_status": "operational",
+              "categories": [
+                "Medical Center",
+                "Dentist",
+                "Dermatologist",
+                "Gastroenterologist",
+                "Laboratory",
+                "Ophthalmologist",
+                "Plastic surgeon",
+                "Proctologist",
+                "Skin care clinic",
+                "Vascular surgeon"
+              ],
+              "editorial_summary": null,
+              "feature_id": "0x3e5f43ff1aad186d:0x7803219e52d48dc4",
+              "in_locality": "matched",
+              "latitude": 25.224795,
+              "longitude": 55.258226,
+              "maps_url": "https://maps.firecrawl.dev/place/0x3e5f43ff1aad186d%3A0x7803219e52d48dc4",
+              "name": "Elemental Day Surgical Center",
+              "name_match": "exact",
+              "opening_hours": [
+                {
+                  "date": "2026-12-13",
+                  "day": "Sunday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-14",
+                  "day": "Monday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-15",
+                  "day": "Tuesday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-16",
+                  "day": "Wednesday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-17",
+                  "day": "Thursday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-18",
+                  "day": "Friday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                },
+                {
+                  "date": "2026-12-19",
+                  "day": "Saturday",
+                  "hours": [
+                    "8 AM–10 PM"
+                  ]
+                }
+              ],
+              "phone": "04 383 0500",
+              "phone_e164": "+97143830500",
+              "place_id": "ChIJbRitGv9DXz4RxI3UUp4hA3g",
+              "price_level": null,
+              "rating": 4.6,
+              "review_count": 48,
+              "timezone": "Asia/Dubai",
+              "website": "https://elemental.ae/?utm_source=gbp&utm_medium=organic&utm_campaign=google_business_profile"
+            }
+          ],
+          "source_url": "https://maps.firecrawl.dev/search?q=ELEMENTAL+Day+Surgical+Center+Jumeirah+Dubai"
+        },
+        "records": 1,
+        "upstreamStatus": 200
+      }
+    ],
+    "creditsCost": 10
+  },
+  "scrape_id": "01a2708f-babc-779f-b3ed-06e042879bf4"
+}

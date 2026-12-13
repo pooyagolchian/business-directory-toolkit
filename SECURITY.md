@@ -16,7 +16,7 @@ within 10 business days.
 In scope:
 
 - The pipeline and web code in this repository
-- The deployed site at `directory.pooyagolchian.com`
+- Any site deployed from this toolkit
 - Secret handling and IAM configuration in `sst.config.ts`
 
 Out of scope:

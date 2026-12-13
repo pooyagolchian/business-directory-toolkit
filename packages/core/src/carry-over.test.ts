@@ -1,9 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
   DEFAULT_MAX_UNSEEN_DAYS,
+  LEGACY_CITY_ID,
+  citiesWithoutCrawl,
   mergeCarryOver,
   parseCarryOver,
 } from "./carry-over";
+import { toSlug } from "./slug";
 import type { Business } from "./types";
 
 /**
@@ -24,6 +27,7 @@ function biz(placeId: string, extra: Partial<Business> = {}): Business {
     placeId,
     slug: `slug-${placeId.toLowerCase()}`,
     title: `Business ${placeId}`,
+    cityId: "dubai",
     area: "downtown",
     types: ["Cafe"],
     ...extra,
@@ -383,5 +387,240 @@ describe("parseCarryOver", () => {
   test("names the offending record's position", () => {
     const broken = [biz("A"), { ...biz("B"), slug: 7 }];
     expect(() => parseCarryOver(JSON.stringify(broken))).toThrow(/1/);
+  });
+});
+
+describe("mergeCarryOver — one city re-crawled, the others untouched", () => {
+  /**
+   * Review Focus 5. Each emirate is crawled on its own, so a load after the
+   * Sharjah crawl must not treat every Dubai business as "not returned this
+   * time". Without the scope, a Sharjah re-crawl eight weeks after the last
+   * Dubai one would retire the whole of Dubai.
+   */
+  const sharjahOnly = new Set(["sharjah"]);
+
+  test("a record outside onlyCities keeps its lastSeenAt exactly", () => {
+    const seen = ago(7 * DAY);
+    const out = mergeCarryOver(
+      [biz("D1", { lastSeenAt: seen })],
+      [biz("S1", { cityId: "sharjah" })],
+      { now: NOW, suppressed: none, onlyCities: sharjahOnly },
+    );
+    expect(out.businesses.find((b) => b.placeId === "D1")?.lastSeenAt).toBe(
+      seen,
+    );
+  });
+
+  test("a record outside onlyCities is never retired, however old", () => {
+    const out = mergeCarryOver(
+      [biz("D1", { lastSeenAt: ago(400 * DAY) })],
+      [],
+      { now: NOW, suppressed: none, onlyCities: sharjahOnly },
+    );
+    expect(ids(out.businesses)).toEqual(["D1"]);
+    expect(out.counts.retired).toBe(0);
+  });
+
+  test("a record outside onlyCities with no lastSeenAt is not stamped", () => {
+    // Stamping is a claim that this load saw it. A Sharjah load saw nothing
+    // in Dubai; adoption waits for Dubai's own load.
+    const out = mergeCarryOver([biz("D1")], [], {
+      now: NOW,
+      suppressed: none,
+      onlyCities: sharjahOnly,
+    });
+    expect(out.businesses[0]?.lastSeenAt).toBeUndefined();
+  });
+
+  test("passed-through records are counted apart from carried ones", () => {
+    const out = mergeCarryOver(
+      [
+        biz("D1", { lastSeenAt: ago(DAY) }),
+        biz("S-OLD", { cityId: "sharjah", lastSeenAt: ago(DAY) }),
+      ],
+      [biz("S1", { cityId: "sharjah" })],
+      { now: NOW, suppressed: none, onlyCities: sharjahOnly },
+    );
+    expect(out.counts).toEqual({
+      fresh: 1,
+      carried: 1,
+      retired: 0,
+      suppressed: 0,
+    });
+    expect(out.passedThrough).toBe(1);
+  });
+
+  test("records inside onlyCities still age and retire", () => {
+    const out = mergeCarryOver(
+      [biz("S-OLD", { cityId: "sharjah", lastSeenAt: ago(57 * DAY) })],
+      [],
+      { now: NOW, suppressed: none, onlyCities: sharjahOnly },
+    );
+    expect(out.businesses).toEqual([]);
+    expect(out.counts.retired).toBe(1);
+  });
+
+  test("the takedown list still applies to a passed-through record", () => {
+    // Out of scope for ageing is not out of scope for ADR 0007.
+    const out = mergeCarryOver([biz("D1")], [], {
+      now: NOW,
+      suppressed: new Set(["D1"]),
+      onlyCities: sharjahOnly,
+    });
+    expect(out.businesses).toEqual([]);
+    expect(out.counts.suppressed).toBe(1);
+    expect(out.passedThrough).toBe(0);
+  });
+
+  test("a border business found by the other city's crawl is one record, the fresh one", () => {
+    // Review Focus 2: published under Dubai last time, returned by the
+    // Sharjah crawl now. One page, not two, and it does not count as carried.
+    const out = mergeCarryOver(
+      [biz("B", { lastSeenAt: ago(DAY) })],
+      [biz("B", { cityId: "sharjah", area: "al-nahda" })],
+      { now: NOW, suppressed: none, onlyCities: sharjahOnly },
+    );
+    expect(out.businesses).toHaveLength(1);
+    expect(out.businesses[0]?.cityId).toBe("sharjah");
+    expect(out.counts).toMatchObject({ fresh: 1, carried: 0 });
+    expect(out.passedThrough).toBe(0);
+  });
+
+  test("a fresh record from a city outside onlyCities is a scope bug and throws", () => {
+    expect(() =>
+      mergeCarryOver([], [biz("D1")], {
+        now: NOW,
+        suppressed: none,
+        onlyCities: sharjahOnly,
+      }),
+    ).toThrow(/dubai/);
+  });
+
+  test("without onlyCities every city ages, as before", () => {
+    const out = mergeCarryOver([biz("D1", { lastSeenAt: ago(57 * DAY) })], [], {
+      now: NOW,
+      suppressed: none,
+    });
+    expect(out.counts.retired).toBe(1);
+    expect(out.passedThrough).toBe(0);
+  });
+
+  test("counts are also reported per city", () => {
+    const out = mergeCarryOver(
+      [
+        biz("D-CARRY", { lastSeenAt: ago(DAY) }),
+        biz("D-RETIRE", { lastSeenAt: ago(60 * DAY) }),
+        biz("S-CARRY", { cityId: "sharjah", lastSeenAt: ago(DAY) }),
+      ],
+      [
+        biz("D1"),
+        biz("S1", { cityId: "sharjah" }),
+        biz("S2", { cityId: "sharjah" }),
+      ],
+      { now: NOW, suppressed: none },
+    );
+    expect(out.byCity).toEqual({
+      dubai: { fresh: 1, carried: 1, retired: 1 },
+      sharjah: { fresh: 2, carried: 1, retired: 0 },
+    });
+  });
+});
+
+describe("merged two-city dataset", () => {
+  test("slugs stay unique when two emirates share business names", () => {
+    // /business/<slug> has no city segment, so uniqueness has to hold across
+    // the whole UAE set, not per city. The place_id suffix is what makes it.
+    const titles = ["Al Madina Supermarket", "Carrefour", "Starbucks"];
+    const make = (cityId: string, n: number): Business[] =>
+      titles.flatMap((title, i) =>
+        Array.from({ length: n }, (_, j) => {
+          const placeId = `ChIJ-${cityId}-${i}-${j}`;
+          return biz(placeId, { cityId, title, slug: toSlug(title, placeId) });
+        }),
+      );
+    const out = mergeCarryOver(make("dubai", 40), make("sharjah", 40), {
+      now: NOW,
+      suppressed: none,
+      onlyCities: new Set(["sharjah"]),
+    });
+    expect(out.businesses).toHaveLength(240);
+    expect(new Set(out.businesses.map((b) => b.slug)).size).toBe(240);
+  });
+});
+
+describe("parseCarryOver — cityId", () => {
+  test("a record from before cityId existed is read as the legacy city, dubai", () => {
+    // Every record in the dataset published before the UAE expansion was
+    // crawled from data/cities/dubai.json and carries no cityId.
+    const { cityId: _c, ...legacy } = biz("A");
+    const [record] = parseCarryOver(JSON.stringify([legacy]));
+    expect(LEGACY_CITY_ID).toBe("dubai");
+    expect(record?.cityId).toBe("dubai");
+  });
+
+  test("a record that has a cityId keeps it", () => {
+    const [record] = parseCarryOver(
+      JSON.stringify([biz("A", { cityId: "sharjah" })]),
+    );
+    expect(record?.cityId).toBe("sharjah");
+  });
+
+  test("a cityId that is present but not a non-empty string is rejected", () => {
+    for (const bad of ["", 7, null]) {
+      expect(() =>
+        parseCarryOver(JSON.stringify([{ ...biz("A"), cityId: bad }])),
+      ).toThrow(/cityId/);
+    }
+  });
+
+  test("unknown fields survive, so the inclusion marker is not lost", () => {
+    const [record] = parseCarryOver(
+      JSON.stringify([{ ...biz("A"), _inclusion: { crawled: false } }]),
+    );
+    expect((record as unknown as Record<string, unknown>)._inclusion).toEqual({
+      crawled: false,
+    });
+  });
+});
+
+describe("citiesWithoutCrawl", () => {
+  /**
+   * The guard that makes onlyCities safe to use. Naming a published city that
+   * this load has no crawl output for would put it in scope with nothing
+   * fresh, and age every one of its businesses towards retirement.
+   */
+  test("names a loaded, published city with no crawl output", () => {
+    expect(
+      citiesWithoutCrawl(
+        ["dubai", "sharjah"],
+        [biz("D1"), biz("S0", { cityId: "sharjah" })],
+        new Set(["sharjah"]),
+      ),
+    ).toEqual(["dubai"]);
+  });
+
+  test("a city with crawl output is not flagged, even if nothing in it survived", () => {
+    // Output that exists but yields nothing is the crawl's verdict, and the
+    // load reports it; only output that does not exist is a wrong scope.
+    expect(
+      citiesWithoutCrawl(["dubai"], [biz("D1")], new Set(["dubai"])),
+    ).toEqual([]);
+  });
+
+  test("a city never crawled and never published is not flagged", () => {
+    // --cities all must work while some configs have no crawl yet.
+    expect(
+      citiesWithoutCrawl(
+        ["dubai", "fujairah"],
+        [biz("D1")],
+        new Set(["dubai"]),
+      ),
+    ).toEqual([]);
+  });
+
+  test("a city outside the load is never flagged", () => {
+    expect(
+      citiesWithoutCrawl(["sharjah"], [biz("D1")], new Set(["sharjah"])),
+    ).toEqual([]);
   });
 });

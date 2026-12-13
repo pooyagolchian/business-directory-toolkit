@@ -33,6 +33,8 @@ export type SearchClient = (params: SearchParams) => Promise<SearchResponse>;
 
 /** Provenance stamped onto each record: which query surfaced this business. */
 export interface SourceRef {
+  /** The config this crawl ran from. Tile ids repeat across cities. */
+  cityId: string;
   tileId: string;
   q: string;
   page: number;
@@ -45,6 +47,12 @@ export interface CrawlOptions {
   budget: number;
   /** Lowercase ISO-3166 alpha-2 for `SearchParams.gl`, from the city config. */
   gl: string;
+  /**
+   * Stamped on every record's `_source`. Required, not defaulted: a record
+   * whose city is a guess is exactly what let one city's crawl output be read
+   * as another's.
+   */
+  cityId: string;
   /** Below this share of new businesses, a further page is not worth a credit. */
   minNewUniqueRatio?: number;
   /** Called with the untouched response before parsing — the S3 archive hook. */
@@ -176,7 +184,12 @@ export async function runCrawl(
         newUnique++;
         records.push({
           ...result,
-          _source: { tileId: job.tileId, q: job.q, page },
+          _source: {
+            cityId: options.cityId,
+            tileId: job.tileId,
+            q: job.q,
+            page,
+          },
         });
       }
 

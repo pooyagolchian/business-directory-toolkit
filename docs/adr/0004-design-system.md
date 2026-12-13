@@ -1,6 +1,6 @@
 # ADR 0004 — Monochrome design system on Tailwind v4 + shadcn/ui
 
-- **Status:** Accepted · revised 2026-08-21 · amended 2026-08-22
+- **Status:** Accepted · revised 2026-08-21 · amended 2026-08-22, 2026-12-13
 - **Date:** 2026-08-20
 
 ## Context
@@ -243,3 +243,52 @@ Three consequences accepted knowingly:
   add **417 bytes** to the gzipped response, because the second copy is a
   byte-identical duplicate and path data compresses well. Rounding coordinates
   to two decimals in `derive.mjs` is what keeps the raw figure that low.
+
+## Amendment, 2026-12-13 — no hue anywhere
+
+**Supersedes** the "single accent for destructive/error states" allowance in
+the Colour section above, and the whole of the 2026-08-22 "colour as magnitude"
+amendment. The owner ruled the site strictly black and white: every element,
+including charts and error states.
+
+What changed in `packages/web/app/globals.css`:
+
+- `--color-level-0` … `--color-level-4` are now `oklch(95% 0 0)`,
+  `oklch(76% 0 0)`, `oklch(56% 0 0)`, `oklch(38% 0 0)`, `oklch(18% 0 0)` —
+  ink-100/300/500/700/900. GitHub's green palette is gone.
+- `--color-danger` is `var(--color-ink-1000)`. shadcn's `destructive` still
+  resolves through it, to full ink.
+- `--chart-cell-edge` lost its slight blue cast (`rgb(27 31 35)` → black at the
+  same alpha).
+
+Why nothing is lost:
+
+- **Magnitude never needed a hue.** A sequential scale needs lightness that
+  rises monotonically, and the grey steps do that in roughly even gaps of
+  18–20 points of L. The heatmap still reads "darker is more". The 2026-08-22
+  amendment kept GitHub's palette for familiarity, and the grid's shape, its
+  quantile scale and its printed counts give most of that familiarity anyway.
+- **Danger never could rely on colour.** WCAG 1.4.1 forbids colour as the only
+  way to convey meaning, so a destructive or error state already had to say
+  what it is in words or with an icon. A red on top of that was redundant. As
+  of this amendment no component in `packages/web` uses the `destructive`
+  token. The error boundaries (`app/error.tsx`, `app/global-error.tsx`) are
+  headed in plain text.
+
+Consequences accepted knowingly:
+
+- The grey ramp moves the text-contrast crossover in the heatmap. On step 2
+  (ink-500) ink-900 type manages about 4.0:1 and white about 4.65:1, so step 2
+  now takes white counts. `INK_ON` in `rating-explorer.tsx` records this.
+- The palest non-empty step (ink-300) is 2.15:1 against paper, below WCAG
+  1.4.11's 3:1, just as GitHub's palest green was. The same mitigations apply:
+  every non-empty cell prints its count, every cell has a hairline edge, and
+  the section keeps its table view.
+- The dark-mode plan in the 2026-08-22 amendment (GitHub's dark greens) is void.
+  When dark mode lands it uses grey steps too.
+
+`packages/web/lib/monochrome.test.ts` enforces this. It fails on any `oklch()`
+with non-zero chroma, any 6-digit hex or `rgb()` whose channels differ, and any
+Tailwind hue utility (`text-red-500` and so on) in `globals.css` or in a `.tsx`
+under `app/` or `components/`. A future exception needs a new amendment and a
+change to that test, so it cannot slip in through a pasted component.

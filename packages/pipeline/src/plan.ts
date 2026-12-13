@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { DENSITY_SHARES, parseCityConfig } from "@directory/core";
+import { CITY_ID, DENSITY_SHARES, parseCityConfig } from "@directory/core";
 import type {
   CityCategory,
   CityConfig,
@@ -86,13 +86,72 @@ export function availableCities(): string[] {
 }
 
 /**
+ * Turn `--city` / `--cities` into the ids one load covers.
+ *
+ * `--cities dubai,sharjah` or `--cities all`; `--city <id>` stays as the
+ * one-city alias every existing script and doc uses. With neither, Dubai, the
+ * default load has always had. `available` is a parameter rather than a
+ * readdir here so the rule is testable without the live data/cities/.
+ *
+ * Every id is checked up front. An unknown one would otherwise surface as a
+ * missing config halfway through, or worse, as a typo'd city that silently
+ * loads nothing while its real records pass through untouched.
+ */
+export function resolveCityIds(
+  flags: { city?: string; cities?: string },
+  available: readonly string[],
+): string[] {
+  if (flags.city !== undefined && flags.cities !== undefined) {
+    throw new Error(
+      "Pass --city <id> or --cities <ids>, not both: --city is an alias for one city.",
+    );
+  }
+  if (flags.cities === undefined) return [flags.city ?? "dubai"];
+
+  if (flags.cities.trim() === "all") {
+    if (available.length === 0) {
+      throw new Error("--cities all: no city configs found in data/cities/.");
+    }
+    return [...available];
+  }
+
+  const ids = [
+    ...new Set(
+      flags.cities
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => id !== ""),
+    ),
+  ];
+  if (ids.length === 0) {
+    throw new Error(
+      `--cities needs at least one city id, or "all"; got ${JSON.stringify(flags.cities)}.`,
+    );
+  }
+  const unknown = ids.filter((id) => !available.includes(id));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown city ${unknown.map((id) => JSON.stringify(id)).join(", ")}. Available: ${available.join(", ")}.`,
+    );
+  }
+  return ids;
+}
+
+/**
  * Load a city config.
  *
  * A city is data, not code: pointing the toolkit at somewhere new means adding
  * a JSON file here, and nothing downstream changes.
  */
-export function loadCity(id: string): CityConfig {
-  const file = new URL(`${id}.json`, citiesDir());
+export function loadCity(id: string, dir: URL = citiesDir()): CityConfig {
+  // The id is a path segment, fed by --city and by data/inclusions.json. A
+  // "../" here would read any JSON file on the machine as a city config.
+  if (!CITY_ID.test(id)) {
+    throw new Error(
+      `${JSON.stringify(id)} is not a valid city id (a-z, 0-9, -). Available: ${availableCities().join(", ")}.`,
+    );
+  }
+  const file = new URL(`${id}.json`, dir);
   let raw: string;
   try {
     raw = readFileSync(file, "utf8");
@@ -105,7 +164,16 @@ export function loadCity(id: string): CityConfig {
   // Validated rather than cast: a density typo would otherwise drop a tile in
   // silence, and a wrong countryCode would yield an empty directory that looks
   // like an honest empty result. See parseCityConfig.
-  return parseCityConfig(raw, id);
+  const city = parseCityConfig(raw, id);
+  // The file name is what was asked for; the id inside is what every record,
+  // page and archive path will carry. A copied config that kept its old id
+  // would publish one city under another's name.
+  if (city.id !== id) {
+    throw new Error(
+      `data/cities/${id}.json declares id ${JSON.stringify(city.id)}; the file name and the id must match.`,
+    );
+  }
+  return city;
 }
 
 /**

@@ -8,7 +8,27 @@ interface Suggestion {
   slug: string;
   title: string;
   label: string;
+  /** A browse page ("Clinics in Al Satwa"); business suggestions omit it. */
+  href?: string;
 }
+
+function hrefFor(suggestion: Suggestion): string {
+  return suggestion.href ?? `/business/${suggestion.slug}`;
+}
+
+/**
+ * The default placeholder, and the one for a narrow field.
+ *
+ * A placeholder is an attribute, so no breakpoint can swap it. The short one is
+ * what the server renders, because the long one used to get cut off at 375px
+ * and a phone sees the server's HTML first. Wider screens upgrade after mount,
+ * as the chord hint does.
+ *
+ * Neither mentions phone numbers: search no longer looks a business up by its
+ * number (lib/data.ts), so offering it would promise a lookup that is gone.
+ */
+const PLACEHOLDER = "Search businesses, categories or neighbourhoods";
+const SHORT_PLACEHOLDER = "Name or category";
 
 /**
  * Search-as-you-type.
@@ -24,12 +44,16 @@ interface Suggestion {
  */
 export function SearchBox({
   initialQuery = "",
-  placeholder = "Search businesses, categories, or a +971 number",
+  placeholder,
   size = "lg",
+  autoFocus = false,
 }: {
   initialQuery?: string;
+  /** Overrides both default placeholders. */
   placeholder?: string;
   size?: "lg" | "sm";
+  /** For /search with no query, where typing is the only thing to do. */
+  autoFocus?: boolean;
 }) {
   const router = useRouter();
   const id = useId();
@@ -126,6 +150,18 @@ export function SearchBox({
     setChordHint(mac ? "\u2318K" : "Ctrl K");
   }, []);
 
+  // `sm` is 40rem in Tailwind v4, so this matches the CSS breakpoint exactly.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 40rem)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const shownPlaceholder =
+    placeholder ?? (wide ? PLACEHOLDER : SHORT_PLACEHOLDER);
+
   function submit(value: string) {
     if (!value.trim()) return;
     setOpen(false);
@@ -146,7 +182,7 @@ export function SearchBox({
     } else if (event.key === "Enter") {
       event.preventDefault();
       const chosen = suggestions[active];
-      if (chosen) router.push(`/business/${chosen.slug}`);
+      if (chosen) router.push(hrefFor(chosen));
       else submit(query);
     } else if (event.key === "Escape") {
       setOpen(false);
@@ -189,7 +225,8 @@ export function SearchBox({
           aria-autocomplete="list"
           autoComplete="off"
           value={query}
-          placeholder={placeholder}
+          placeholder={shownPlaceholder}
+          autoFocus={autoFocus}
           onChange={(e) => {
             interacted.current = true;
             setQuery(e.target.value);
@@ -213,7 +250,9 @@ export function SearchBox({
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="shrink-0 px-1 text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            // 24px square around a 14–16px glyph (WCAG 2.5.8); the negative
+            // margin keeps the field the height it was.
+            className="-my-1 inline-flex size-6 shrink-0 items-center justify-center text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
           >
             <X
               aria-hidden="true"
@@ -252,7 +291,7 @@ export function SearchBox({
                 // mousedown, not click: the click-away listener fires first and
                 // would close the list before a click could land.
                 e.preventDefault();
-                router.push(`/business/${s.slug}`);
+                router.push(hrefFor(s));
               }}
               className={`flex cursor-pointer flex-col items-start gap-1 px-4 py-3 text-left transition-colors ${
                 i === active ? "bg-[var(--surface-hover)]" : ""
@@ -260,6 +299,10 @@ export function SearchBox({
             >
               <span dir="auto" className="line-clamp-1 text-base">
                 {s.title}
+                {/* The arrow marks the one kind of row that opens a list
+                    rather than a listing. Hidden from screen readers, which
+                    hear the count label instead. */}
+                {s.href && <span aria-hidden="true"> &rarr;</span>}
               </span>
               {s.label && (
                 <span className="label text-[var(--muted)]">{s.label}</span>

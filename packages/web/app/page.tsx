@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: s.businesses
       ? `Search ${s.businesses.toLocaleString()} ${city} businesses across ` +
         `${s.categories} categories and ${s.areas} neighbourhoods — by name, ` +
-        `category, neighbourhood, or phone number. Open source, built in public ` +
+        `category or neighbourhood. Open source, built in public ` +
         `on SearchApi's Google Maps engine.`
       : `An open-source ${city} business directory, built in public on ` +
         `SearchApi's Google Maps engine. No crawl has run for this deployment yet.`,
@@ -69,7 +69,12 @@ export default function Home() {
     <>
       <Header />
 
-      <main className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+      {/* The skip link's target — see Page in components/chrome.tsx. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-6 py-16 outline-none sm:py-24"
+      >
         <h1 className="font-[family-name:var(--font-display)] text-4xl leading-[1.05] tracking-tight sm:text-6xl">
           Find a business
           <br />
@@ -105,9 +110,7 @@ export default function Home() {
         <div className="mt-10 max-w-2xl">
           <SearchBox />
           <p className="mt-4 text-sm text-[var(--muted)]">
-            Search by name, category, neighbourhood — or paste a{" "}
-            <span className="tabular">+971</span> number to find who it belongs
-            to.
+            Search by name, category or neighbourhood.
           </p>
         </div>
 
@@ -150,7 +153,7 @@ export default function Home() {
                 </h2>
                 <Link
                   href="/categories"
-                  className="label text-[var(--muted)] hover:text-[var(--fg)]"
+                  className="label inline-flex min-h-6 items-center text-[var(--muted)] hover:text-[var(--fg)]"
                 >
                   All {s.categories}
                 </Link>
@@ -170,7 +173,7 @@ export default function Home() {
                 </h2>
                 <Link
                   href="/areas"
-                  className="label text-[var(--muted)] hover:text-[var(--fg)]"
+                  className="label inline-flex min-h-6 items-center text-[var(--muted)] hover:text-[var(--fg)]"
                 >
                   All {s.areas}
                 </Link>

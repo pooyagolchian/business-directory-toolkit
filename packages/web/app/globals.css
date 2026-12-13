@@ -25,30 +25,41 @@
 
   /* Focus is monochrome like everything else: a solid ink ring reads as
      deliberate and clears WCAG contrast against paper without introducing a
-     hue the design does not otherwise use. Only destructive states get a hue,
-     because "this will delete something" must not rely on weight alone. */
+     hue the design does not otherwise use. */
   --color-focus: var(--color-ink-1000);
-  --color-danger: oklch(55% 0.21 27);
 
   /*
-   * THE ONE HUE, and the narrow job it is allowed to do.
-   *
-   * ADR 0004 rejects colour as *identity* — 150 category badges cannot be 150
-   * distinguishable hues — and defers a brand accent. Neither ruling covers
-   * colour as *magnitude*: a single hue, light to dark, encoding "how many".
-   * That is a sequential scale, it needs exactly one hue rather than 150, and
-   * it is the only thing these five steps are ever used for. See the amendment
-   * in docs/adr/0004-design-system.md.
-   *
-   * The values are GitHub's contribution-graph palette, kept literally rather
-   * than re-derived, because the recognisability IS the point: readers already
-   * know how to read this grid.
+   * Danger is full ink, not red. This used to be the one exception — a red
+   * for destructive and error states — and it went on 2026-12-13, when the
+   * owner ruled the site strictly black and white (ADR 0004, amendment of that
+   * date). Nothing is lost by it: WCAG 1.4.1 already forbids colour as the
+   * only carrier of meaning, so a destructive or error state has to say what
+   * it is in words or with an icon whatever its colour. The token survives so
+   * shadcn's `destructive` variant still resolves to something deliberate.
    */
-  --color-level-0: #ebedf0;
-  --color-level-1: #9be9a8;
-  --color-level-2: #40c463;
-  --color-level-3: #30a14e;
-  --color-level-4: #216e39;
+  --color-danger: var(--color-ink-1000);
+
+  /*
+   * Magnitude steps for the charts, light to dark.
+   *
+   * These were GitHub's green contribution palette until 2026-12-13, kept
+   * under an amendment that allowed colour as *magnitude* but not identity.
+   * That exception is withdrawn with the danger hue (same ADR amendment). A
+   * sequential scale never needed a hue — it needs lightness that rises
+   * monotonically — so the steps are now ink-100/300/500/700/900, and the grid
+   * still reads "darker is more" at a glance.
+   *
+   * They are literals rather than var(--color-ink-*) so that each step's
+   * lightness is visible here beside its siblings; the gaps (19, 20, 18, 20
+   * points of L) are roughly even, which is what keeps neighbouring steps
+   * distinguishable. Level 0 is the faintest step and means "no businesses";
+   * the heatmap prints nothing in it, which is what separates it from "a few".
+   */
+  --color-level-0: oklch(95% 0 0);
+  --color-level-1: oklch(76% 0 0);
+  --color-level-2: oklch(56% 0 0);
+  --color-level-3: oklch(38% 0 0);
+  --color-level-4: oklch(18% 0 0);
 
   /*
    * FAMILIES.
@@ -216,19 +227,20 @@
   /*
    * Chart marks.
    *
-   * ink-400 for exactly the reason the field border uses it: a bar carries its
-   * meaning with no text on it, so WCAG 1.4.11 asks for 3:1 against the
-   * surface, and ink-300 manages 2.15:1. The emphasis step is full ink —
-   * with no hue in the design, the only way a plot can say "this bar is the
-   * point" is to make it the darkest thing in the frame.
+   * A bar carries its meaning with no text on it, so WCAG 1.4.11 asks for 3:1
+   * against the surface; level 3 (ink-700) clears that comfortably. The
+   * emphasis step is level 4 (ink-900) — with no hue in the design, the only
+   * way a plot can say "this bar is the point" is to make it the darkest thing
+   * in the frame.
    */
   --chart-mark: var(--color-level-3);
   --chart-mark-emphasis: var(--color-level-4);
 
   /*
    * Heatmap steps. Level 0 is "no businesses at all", which must not read as a
-   * faint value — it is a different statement from "a few", so it stays the
-   * neutral step and never joins the green ramp.
+   * faint value — it is a different statement from "a few". It is the palest
+   * step and carries no printed count, which is what keeps the two apart now
+   * that every step is grey.
    */
   --chart-level-0: var(--color-level-0);
   --chart-level-1: var(--color-level-1);
@@ -238,7 +250,7 @@
   /* Drawn on every cell, as GitHub does: it keeps the grid legible where two
      neighbouring steps are close, and in forced-colors mode where the fills
      are replaced outright. */
-  --chart-cell-edge: rgb(27 31 35 / 0.08);
+  --chart-cell-edge: rgb(0 0 0 / 0.08);
 }
 
 /*
@@ -426,6 +438,14 @@ p {
 /* The search field draws its own focus state on the wrapper, so the inner
    input must not also draw one. Two rings on one control is noise. */
 input:focus-visible {
+  outline: none;
+}
+
+/* The skip link's target. Every <main> takes tabIndex -1 so focus really moves
+   there; a ring round the entire page column would say nothing the scroll
+   position does not. Here rather than as an outline-none utility, because this
+   unlayered :focus-visible rule outranks anything in the utilities layer. */
+main[tabindex="-1"]:focus-visible {
   outline: none;
 }
 

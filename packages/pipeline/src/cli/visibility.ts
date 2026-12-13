@@ -73,9 +73,7 @@ const root = new URL("../../../../", import.meta.url);
 const readRoot = (rel: string) =>
   readFileSync(fileURLToPath(new URL(rel, root)), "utf8");
 
-const site = (
-  process.env.DIRECTORY_SITE_URL ?? "https://directory.pooyagolchian.com"
-)
+const site = (process.env.DIRECTORY_SITE_URL ?? "https://directory.example.com")
   .replace(/^https?:\/\//, "")
   .replace(/\/.*$/, "")
   .replace(/^www\./, "");

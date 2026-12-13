@@ -29,8 +29,13 @@ export interface BusinessDescriptionInput {
   title: string;
   /** The taxonomy label, l3 preferred over l2. Absent when unclassified. */
   what?: string | undefined;
-  /** Resolved neighbourhood name, not the slug. */
-  area: string;
+  /**
+   * Resolved neighbourhood name, not the slug. Absent for a service-area
+   * business, which has no premises and so no neighbourhood — the description
+   * then places it in the city alone rather than in the crawl tile that
+   * happened to surface it.
+   */
+  area?: string | undefined;
   city: string;
   /** As the engine returned it — "04 577 6680" — because that is how it is dialled. */
   phoneRaw?: string | undefined;
@@ -81,9 +86,10 @@ export function businessDescription(
   // The category clause is omitted rather than filled with a placeholder. An
   // unclassified listing saying "Business" tells the reader nothing the page
   // does not already say, and it reads as a gap in the data — which it is.
+  const where = area ? `${area}, ${city}` : city;
   const head = what
-    ? `${title} — ${what} in ${area}, ${city}.`
-    : `${title} — ${area}, ${city}.`;
+    ? `${title} — ${what} in ${where}.`
+    : `${title} — ${where}.`;
 
   // The phone is the most useful fact a directory snippet can carry, and half a
   // phone number is worse than none — so it is never subject to the cap. A

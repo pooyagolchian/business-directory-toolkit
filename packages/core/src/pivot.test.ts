@@ -31,6 +31,16 @@ describe("buildChartDataset", () => {
     expect(d.v).toHaveLength(2);
   });
 
+  test("a service-area business has no area, but still counts by category and rating", () => {
+    const d = buildChartDataset([
+      b("Cafes", "deira", 4.6, 30),
+      { ...b("Schools", "al-barsha", 4.9, 35), serviceArea: "Dubai, UAE" },
+    ]);
+    expect(d.areas).toEqual(["deira"]);
+    expect(d.r).toHaveLength(2);
+    expect([...d.a].sort()).toEqual([-1, 0]);
+  });
+
   test("stores the rating as an integer tenth", () => {
     // Floats would defeat the run-length compression the column order exists
     // for, and 4.7 does not survive a JSON round-trip as cleanly as 47.

@@ -380,7 +380,20 @@ export function ChartFrame({
           Scroll &rarr;
         </span>
       </figcaption>
-      <div className="overflow-x-auto">{children}</div>
+      {/*
+        Focusable and named, because a scroller that holds no focusable
+        content cannot be scrolled from the keyboard at all — the arrow keys
+        need something inside the box to have focus first (WCAG 2.1.1). The
+        region role is what lets the name be announced on focus.
+      */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`${label}, scrollable`}
+        className="overflow-x-auto"
+      >
+        {children}
+      </div>
     </figure>
   );
 }

@@ -3,7 +3,7 @@
 An MIT-licensed **open-source toolkit for building a local business directory
 for any city**, built on SearchApi's Google Maps engine and developed in public
 as part of the SearchApi Developer Ambassador Program.
-`directory.pooyagolchian.com` is its reference deployment, not the product —
+Its reference deployment is offline; the toolkit is the product —
 see `docs/adr/0005-toolkit-not-directory.md`.
 
 Three milestones: **v0.1** pipeline → **v0.2** search → **v1.0** programmatic SEO.
@@ -35,6 +35,8 @@ was asked.
    `data/cities/<id>.json` must state the new request count. The same applies to
    any command that calls SearchApi — `pnpm crawl`, `pnpm demand`,
    `pnpm visibility` — each gates on `--dry-run` first and `--yes` to spend.
+   `pnpm include` spends Firecrawl credits (10 per entry in
+   `data/inclusions.json`), not SearchApi's, and follows the same gate.
 5. **Business listings only.** No residential numbers, no personal data. Decline
    changes that would collect either.
 6. **TDD is mandatory** for `packages/core`. Write the test, watch it fail, then
@@ -143,6 +145,8 @@ pnpm crawl --city dubai --yes       # spends credits (--yes is required)
 pnpm leads --list-signals    # prospect signals, no API calls
 pnpm visibility --dry-run    # AI-citation probe: request count + credit cost
 pnpm visibility --yes        # spends credits (60 by default) -> data/visibility.json
+pnpm include --dry-run       # data/inclusions.json: request count + Firecrawl credits (10 each)
+pnpm include --yes           # spends Firecrawl credits; needs FIRECRAWL_API_KEY
 pnpm load --dry-run --carry-over <prev businesses.json>   # gates + fresh/carried/retired counts, no DynamoDB
 pnpm load --files-only --carry-over <prev businesses.json> # write data/out/ only, never DynamoDB (CI)
 pnpm dataset:push            # refuses a set < 95% of the published one; --allow-shrink to override
@@ -154,6 +158,10 @@ business this crawl missed loses its page. See
 `docs/adr/0016-carry-over-businesses-between-crawls.md`.
 
 Always run `--dry-run` and report the number before a real crawl.
+
+`data/overrides.json` (verified listing corrections) and `data/inclusions.json`
+(businesses the page cap missed) are applied on every `pnpm load`. Their rules
+are in `docs/adr/0018-listing-overrides-and-inclusions.md`.
 
 ---
 

@@ -23,8 +23,8 @@ That second observation is the whole decision.
 ## Decision
 
 **The deliverable is an open-source toolkit for building a local business
-directory for any city. `directory.pooyagolchian.com` is its reference
-deployment, not the product.**
+directory for any city. The Dubai deployment was its reference deployment, not
+the product.** (The reference deployment was taken offline on 2026-12-13.)
 
 A city becomes data rather than code. `data/cities/<id>.json` carries the tiles,
 the categories, the bounding boxes, the country code, and the phone region.

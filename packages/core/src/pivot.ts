@@ -105,12 +105,24 @@ export function buildChartDataset(
     area: string;
     rating?: number | undefined;
     reviews?: number | undefined;
+    /** Set for a business that comes to its customers (data/overrides.json). */
+    serviceArea?: string | undefined;
   }>,
 ): ChartDataset {
+  // A service-area business has no premises, so its tile-of-record says
+  // nothing about where it trades. It keeps its rating and category, and
+  // takes area -1 like an unclassified category does, rather than inflating
+  // a neighbourhood it was only crawled from.
+  const areaOf = (b: { area: string; serviceArea?: string | undefined }) =>
+    b.serviceArea === undefined ? b.area : undefined;
   const categories = [
     ...new Set(businesses.map((b) => b.l2).filter((l2): l2 is string => !!l2)),
   ].sort();
-  const areas = [...new Set(businesses.map((b) => b.area))].sort();
+  const areas = [
+    ...new Set(
+      businesses.map(areaOf).filter((a): a is string => a !== undefined),
+    ),
+  ].sort();
   const categoryIndex = new Map(categories.map((label, i) => [label, i]));
   const areaIndex = new Map(areas.map((slug, i) => [slug, i]));
 
@@ -134,7 +146,10 @@ export function buildChartDataset(
         : 0;
     rows.push([
       business.l2 ? (categoryIndex.get(business.l2) ?? -1) : -1,
-      areaIndex.get(business.area) ?? -1,
+      (() => {
+        const area = areaOf(business);
+        return area === undefined ? -1 : (areaIndex.get(area) ?? -1);
+      })(),
       tenths,
       reviews,
     ]);

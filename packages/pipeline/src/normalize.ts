@@ -45,6 +45,7 @@ export function normalizeBusiness(
     placeId,
     slug: toSlug(title, placeId),
     title,
+    cityId: city.id,
     area,
     types: record.types ?? (record.type ? [record.type] : []),
   };

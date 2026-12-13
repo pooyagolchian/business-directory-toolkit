@@ -17,7 +17,7 @@ const fixture = (name: string): unknown =>
     ),
   );
 
-const SITE = "directory.pooyagolchian.com";
+const SITE = "directory.example.com";
 
 /**
  * Extracting citations is the whole measurement, and it runs against four
@@ -34,7 +34,7 @@ describe("citationsFrom", () => {
   test("reads chatgpt's reference_links", () => {
     const urls = citationsFrom(fixture("chatgpt_pharmacies_deira_cited"));
     expect(urls).toContain(
-      "https://directory.pooyagolchian.com/area/deira/pharmacies",
+      "https://directory.example.com/area/deira/pharmacies",
     );
   });
 
@@ -76,7 +76,7 @@ describe("citationsFrom", () => {
 
   test("preserves citation order, because position is part of the measurement", () => {
     const urls = citationsFrom(fixture("chatgpt_pharmacies_deira_cited"));
-    expect(urls[1]).toContain("directory.pooyagolchian.com");
+    expect(urls[1]).toContain("directory.example.com");
   });
 });
 
@@ -89,8 +89,8 @@ describe("domainOf", () => {
 
   test("lowercases a shouted host", () => {
     expect(
-      domainOf("HTTPS://WWW.Directory.PooyaGolchian.com/category/dentists/"),
-    ).toBe("directory.pooyagolchian.com");
+      domainOf("HTTPS://WWW.Directory.Example.com/category/dentists/"),
+    ).toBe("directory.example.com");
   });
 
   test("returns null for something that is not a URL", () => {
@@ -104,15 +104,13 @@ describe("domainOf", () => {
  */
 describe("isOurDomain", () => {
   test("matches the exact host", () => {
-    expect(
-      isOurDomain("https://directory.pooyagolchian.com/area/deira", SITE),
-    ).toBe(true);
+    expect(isOurDomain("https://directory.example.com/area/deira", SITE)).toBe(
+      true,
+    );
   });
 
   test("matches through www and a trailing slash", () => {
-    expect(isOurDomain("https://www.directory.pooyagolchian.com/", SITE)).toBe(
-      true,
-    );
+    expect(isOurDomain("https://www.directory.example.com/", SITE)).toBe(true);
   });
 
   /**
@@ -128,7 +126,7 @@ describe("isOurDomain", () => {
 
   test("does NOT match a lookalike that merely ends with our name", () => {
     expect(
-      isOurDomain("https://notdirectory.pooyagolchian.com.evil.test/", SITE),
+      isOurDomain("https://notdirectory.example.com.evil.test/", SITE),
     ).toBe(false);
   });
 

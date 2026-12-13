@@ -22,7 +22,9 @@ const businesses = [
     title: "A",
     rating: 4.8,
     reviews: 900,
+    phoneRaw: "04 1",
     phoneE164: "+97141",
+    phoneType: "landline" as const,
     openHours: { monday: "Open 24 hours" },
     accessibility: ["wheelchair-accessible-entrance"],
   },
@@ -30,7 +32,9 @@ const businesses = [
     title: "B",
     rating: 4.2,
     reviews: 120,
+    phoneRaw: "04 2",
     phoneE164: "+97142",
+    phoneType: "landline" as const,
     openHours: { monday: "9 AM-9 PM" },
   },
   {
@@ -141,6 +145,25 @@ describe("buildFaq", () => {
     const faq = buildFaq(ctx);
     const q = faq.find((f) => /phone/i.test(f.question));
     expect(q?.answer).toContain("2 of the 3 pharmacies listed here include");
+  });
+
+  test("counts only the phones the site publishes", () => {
+    // A mobile with no website is hidden on its page (publicPhone). Counting
+    // it would claim a number the reader cannot find anywhere on the site.
+    const faq = buildFaq({
+      ...ctx,
+      businesses: [
+        ...businesses,
+        {
+          title: "D",
+          phoneRaw: "052 669 4225",
+          phoneE164: "+971526694225",
+          phoneType: "mobile" as const,
+        },
+      ],
+    });
+    const q = faq.find((f) => /phone/i.test(f.question));
+    expect(q?.answer).toContain("2 of the 4 pharmacies listed here include");
   });
 
   test("names the place in every question, so no two pages share one", () => {
@@ -305,7 +328,9 @@ describe("buildFaq", () => {
         title: "Only",
         rating: 4.5,
         reviews: 200,
+        phoneRaw: "21",
         phoneE164: "+35121",
+        phoneType: "landline" as const,
         openHours: { monday: "Open 24 hours" },
         accessibility: ["wheelchair-accessible-entrance"],
       },

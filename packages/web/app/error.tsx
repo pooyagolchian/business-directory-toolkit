@@ -30,7 +30,12 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <main className="mx-auto max-w-5xl px-6 py-14">
+    // id and tabIndex for the layout's skip link, which renders here too.
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto max-w-5xl px-6 py-14 outline-none"
+    >
       <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-5xl">
         This page didn’t load
       </h1>

@@ -1,5 +1,6 @@
 import type { Business } from "./types";
 import { corpusPrior, rankScore, type RankPrior } from "./rank";
+import { publicPhone } from "./public-phone";
 
 /**
  * Faceted filtering for a result set.
@@ -169,10 +170,11 @@ export interface FacetedResult {
 function presence(business: Business, key: PresenceKey): boolean {
   switch (key) {
     case "phone":
-      // phoneE164, not phoneRaw: this is the same field the phone search and
-      // stats() count, and a raw string libphonenumber could not parse is not a
-      // number anything downstream can act on.
-      return Boolean(business.phoneE164);
+      // A phone the site publishes, not any phone the dataset holds. A mobile
+      // with no website is hidden on its page (publicPhone), so matching it
+      // here would return a row that shows no number, and the chip's count
+      // would say how many hidden numbers there are.
+      return publicPhone(business) !== null;
     case "website":
       return Boolean(business.website);
     case "hours":
@@ -223,7 +225,14 @@ function matches(
       return false;
     }
   }
-  if (skip !== "area" && filter.area && business.area !== filter.area) {
+  // A service-area business keeps `area` only as the crawl tile that surfaced
+  // it — its address and coordinates were removed because there is nowhere to
+  // go — so no area filter may return it.
+  if (
+    skip !== "area" &&
+    filter.area &&
+    (business.area !== filter.area || business.serviceArea !== undefined)
+  ) {
     return false;
   }
   if (
@@ -434,7 +443,8 @@ export function facetSearch(
       businesses,
       filter,
       "area",
-      (business) => [business.area],
+      // Not counted under any area, for the reason given in `matches`.
+      (business) => (business.serviceArea === undefined ? [business.area] : []),
       (business) => business.area,
       filter.area,
     ),

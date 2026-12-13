@@ -1,0 +1,258 @@
+{
+  "id": "fujairah",
+  "name": "Fujairah",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": [
+    "fujairah emirate",
+    "الفجيرة",
+    "fujairah",
+    "fujairah city",
+    "dibba",
+    "dibba al fujairah",
+    "dibba al-fujairah"
+  ],
+  "boundingBoxes": [
+    {
+      "minLat": 25.0973,
+      "maxLat": 25.201,
+      "minLng": 56.2756,
+      "maxLng": 56.3798
+    },
+    {
+      "minLat": 25.568,
+      "maxLat": 25.6246,
+      "minLng": 56.2434,
+      "maxLng": 56.3427
+    },
+    {
+      "minLat": 25.2673,
+      "maxLat": 25.3073,
+      "minLng": 56.3462,
+      "maxLng": 56.3862
+    }
+  ],
+  "tiles": [
+    {
+      "id": "safad",
+      "name": "Safad",
+      "lat": 25.1248899,
+      "lng": 56.3430648,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "merashid",
+      "name": "Merashid",
+      "lat": 25.1187539,
+      "lng": 56.3408392,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "ghalala",
+      "name": "Ghalala",
+      "lat": 25.1264436,
+      "lng": 56.3499646,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-mahatta",
+      "name": "Al Mahatta",
+      "lat": 25.1289871,
+      "lng": 56.3395134,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "town-center",
+      "name": "Town Center",
+      "lat": 25.1224521,
+      "lng": 56.3311172,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "owaid",
+      "name": "Owaid",
+      "lat": 25.1319858,
+      "lng": 56.3484871,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-ittihad",
+      "name": "Al Ittihad",
+      "lat": 25.1298361,
+      "lng": 56.3315502,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-gurfaa",
+      "name": "Al Gurfaa",
+      "lat": 25.1152374,
+      "lng": 56.3512032,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "seh-al-rahi",
+      "name": "Seh Al Rahi",
+      "lat": 25.1185554,
+      "lng": 56.323226,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "anajaimat",
+      "name": "Anajaimat",
+      "lat": 25.1289256,
+      "lng": 56.3184041,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-sharia",
+      "name": "Al Sharia",
+      "lat": 25.1547298,
+      "lng": 56.3486222,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-faseel",
+      "name": "Al Faseel",
+      "lat": 25.1432116,
+      "lng": 56.3467661,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "madhab",
+      "name": "Madhab",
+      "lat": 25.1350828,
+      "lng": 56.3267257,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hilal",
+      "name": "Al Hilal",
+      "lat": 25.1636639,
+      "lng": 56.3451782,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-murabah",
+      "name": "Al Murabah",
+      "lat": 25.6028069,
+      "lng": 56.2691886,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "rughaylat",
+      "name": "Rughaylat",
+      "lat": 25.105707,
+      "lng": 56.350565,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-muhallab",
+      "name": "Al Muhallab",
+      "lat": 25.5972724,
+      "lng": 56.2751109,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "waset",
+      "name": "Waset",
+      "lat": 25.5982981,
+      "lng": 56.2638027,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "haleefath",
+      "name": "Haleefath",
+      "lat": 25.1290427,
+      "lng": 56.3029767,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-oqeer",
+      "name": "Al oqeer",
+      "lat": 25.2873248,
+      "lng": 56.366238,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-rifa",
+      "name": "Al Rifa",
+      "lat": 25.588022,
+      "lng": 56.263395,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "rol-diba",
+      "name": "Rol Diba",
+      "lat": 25.6005431,
+      "lng": 56.322656,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "akamiya",
+      "name": "Akamiya",
+      "lat": 25.6046262,
+      "lng": 56.3046745,
+      "zoom": 13,
+      "density": "sparse"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "cafes",
+      "tier": "broad"
+    },
+    {
+      "q": "supermarkets",
+      "tier": "standard"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "standard"
+    },
+    {
+      "q": "convenience stores",
+      "tier": "standard"
+    },
+    {
+      "q": "fast food",
+      "tier": "niche"
+    },
+    {
+      "q": "jewellery stores",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  },
+  "note": "Generated by `pnpm cities generate --name Fujairah`, then hand-edited (2026-12-13): display name 'Fujairah Emirate' -> 'Fujairah'; cityNames gained 'fujairah', 'fujairah city' and the Dibba forms (SearchApi spellings unverified; bare 'dibba' is claimed here rather than by Sharjah, whose Dibba Al Hisn is the other half of the same town); the emirate-wide box was replaced by Fujairah City (OSM way 872858707), Dibba and Al Oqeer, each of the last two its tile extent plus 0.02 deg, because the single box contained Sharjah's Kalba, Khor Fakkan, Nahwa and Dibba Al Hisn exclaves and Ajman's Manama. Masafi, Al Bithnah, Mirbah and Al Aqah have no tile and no box. Only 7 categories: OSM category presence here is thin, and the generator was left to choose."
+}

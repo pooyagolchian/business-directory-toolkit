@@ -40,7 +40,7 @@ export default function NotFound() {
         <li>
           <Link
             href="/categories"
-            className="underline underline-offset-4 hover:text-[var(--muted)]"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--muted)]"
           >
             Browse by category
           </Link>
@@ -48,7 +48,7 @@ export default function NotFound() {
         <li>
           <Link
             href="/areas"
-            className="underline underline-offset-4 hover:text-[var(--muted)]"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--muted)]"
           >
             Browse by area
           </Link>
@@ -56,7 +56,7 @@ export default function NotFound() {
         <li>
           <a
             href={TAKEDOWN_URL}
-            className="underline underline-offset-4 hover:text-[var(--muted)]"
+            className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--muted)]"
           >
             Takedown policy
           </a>

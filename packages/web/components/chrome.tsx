@@ -1,10 +1,23 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { breadcrumbJsonLd, serializeJsonLd } from "@directory/core";
 
 import { crawledAt, formatCrawlDate } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { Disclaimer, MakerCredit } from "./about";
 import { SearchApiWordmark } from "./search-api-logo";
+
+/**
+ * Nav targets: 44px on a phone, 24px from `sm` (WCAG 2.5.8 asks for 24; 44 is
+ * where a thumb stops missing). The text was 17px tall before this.
+ *
+ * The negative margin hands back exactly what the height adds, so the targets
+ * grow into the space around the text and the header's layout is unchanged —
+ * the nav row is one line at every width this applies to, so no two targets
+ * overlap.
+ */
+const NAV_LINK =
+  "-my-3.5 inline-flex min-h-11 items-center hover:text-[var(--fg)] sm:-my-1 sm:min-h-6";
 
 export function Header() {
   return (
@@ -16,7 +29,9 @@ export function Header() {
         page of the site.
       */}
       <div className="mx-auto flex max-w-5xl flex-wrap items-baseline gap-x-8 gap-y-3 px-6 py-5">
-        <div className="flex items-baseline gap-3">
+        {/* flex-1 below `sm` so the search icon can sit at the masthead's
+            right edge, on the line the nav does not use. */}
+        <div className="flex flex-1 items-baseline gap-3 sm:flex-none">
           {/*
             A masthead, not a nav item.
 
@@ -50,26 +65,52 @@ export function Header() {
           */}
           <a
             href="https://www.searchapi.io/"
-            className="label hidden items-center gap-2 border-l border-[var(--rule)] pl-3 whitespace-nowrap text-[var(--muted)] transition-opacity hover:opacity-60 sm:flex"
+            className="label hidden min-h-6 items-center gap-2 border-l border-[var(--rule)] pl-3 whitespace-nowrap text-[var(--muted)] transition-opacity hover:opacity-60 sm:flex"
           >
             Built on
             <SearchApiWordmark className="h-[18px] w-auto" />
             <span className="sr-only">SearchApi</span>
           </a>
+          {/*
+            Search on every page, not only the two that embed the box. Most
+            visitors arrive on a listing from a search engine, and the next
+            thing they want is usually another listing.
+
+            Two links rather than one restyled: an icon here on a phone, where
+            a fifth nav word wraps the nav at 320px, and a word in the nav from
+            `sm`. Each is display:none at the other size, so a screen reader
+            meets exactly one.
+          */}
+          <Link
+            href="/search"
+            aria-label="Search"
+            className="-my-2.5 ml-auto inline-flex size-11 items-center justify-center self-center text-[var(--muted)] hover:text-[var(--fg)] sm:hidden"
+          >
+            <Search aria-hidden="true" strokeWidth={1.5} className="size-5" />
+          </Link>
         </div>
         <nav className="label flex flex-wrap gap-x-4 gap-y-1 text-[var(--muted)]">
-          <Link href="/categories" className="hover:text-[var(--fg)]">
+          <Link
+            href="/search"
+            // Not NAV_LINK: that sets inline-flex, and two display utilities
+            // on one element resolve by stylesheet order, not by intent.
+            className="hidden items-center gap-1.5 hover:text-[var(--fg)] sm:-my-1 sm:inline-flex sm:min-h-6"
+          >
+            <Search aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
+            Search
+          </Link>
+          <Link href="/categories" className={NAV_LINK}>
             Categories
           </Link>
-          <Link href="/areas" className="hover:text-[var(--fg)]">
+          <Link href="/areas" className={NAV_LINK}>
             Areas
           </Link>
-          <Link href="/about" className="hover:text-[var(--fg)]">
+          <Link href="/about" className={NAV_LINK}>
             About
           </Link>
           <a
             href="https://github.com/pooyagolchian/business-directory-toolkit"
-            className="hover:text-[var(--fg)]"
+            className={NAV_LINK}
           >
             Source
           </a>
@@ -78,6 +119,9 @@ export function Header() {
     </header>
   );
 }
+
+const FOOTER_LINK =
+  "inline-flex min-h-6 items-center underline underline-offset-4 hover:text-[var(--fg)]";
 
 export function Footer() {
   /*
@@ -108,18 +152,30 @@ export function Footer() {
         </div>
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
           <span>Business listings only. Takedown requests honoured.</span>
+          {/*
+            The legal pages, on every page, because a business owner arriving
+            from search on their own listing needs the takedown route without
+            hunting for it. inline-flex + min-h-6 makes each a 24px target
+            (WCAG 2.5.8); as inline text these measured under 20px.
+          */}
+          <Link href="/terms" className={FOOTER_LINK}>
+            Terms
+          </Link>
+          <Link href="/privacy" className={FOOTER_LINK}>
+            Privacy
+          </Link>
           {crawled && (
             <span>
               Data retrieved from Google Maps on{" "}
               <time dateTime={crawled}>{formatCrawlDate(crawled)}</time>.
             </span>
           )}
-          <a
-            href="https://github.com/pooyagolchian/business-directory-toolkit/blob/main/TAKEDOWN.md"
-            className="underline underline-offset-4 hover:text-[var(--fg)]"
-          >
+          {/* The site's own takedown section rather than TAKEDOWN.md on
+              GitHub: a business owner should not need a GitHub page to find
+              out how to be removed. The repo doc stays the long form. */}
+          <Link href="/terms#takedowns-and-corrections" className={FOOTER_LINK}>
             Request removal
-          </a>
+          </Link>
           {/*
             The logo replaces the word here rather than joining it. An underline
             under a wordmark reads as a mistake, so this link drops the footer's
@@ -131,7 +187,7 @@ export function Footer() {
             Data via
             <a
               href="https://www.searchapi.io/"
-              className="flex items-center transition-opacity hover:opacity-60"
+              className="flex min-h-6 items-center transition-opacity hover:opacity-60"
             >
               <SearchApiWordmark className="h-[18px] w-auto" />
               <span className="sr-only">SearchApi</span>
@@ -148,7 +204,15 @@ export function Page({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-5xl px-6 py-14">{children}</main>
+      {/* The skip link's target (app/layout.tsx). tabIndex -1 so focus really
+          moves here, and no outline: a ring round the whole page is noise. */}
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-6 py-14 outline-none"
+      >
+        {children}
+      </main>
       <Footer />
     </>
   );
@@ -175,7 +239,15 @@ export function Breadcrumbs({
   const jsonLd = breadcrumbJsonLd(trail, SITE_URL);
 
   return (
-    <nav aria-label="Breadcrumb" className="label mb-8 text-[var(--muted)]">
+    // leading-6 and mb-6 rather than the label's own 15px line and mb-8: each
+    // line is now as tall as a 24px target (WCAG 2.5.8), so a trail that wraps
+    // cannot stack two links' targets over each other. Measured against the
+    // old trail, the h1 below moved 3px up at 375 and 1px at 1280; a trail
+    // that wraps is a few pixels taller, one 24px line per line.
+    <nav
+      aria-label="Breadcrumb"
+      className="label mb-6 leading-6 text-[var(--muted)]"
+    >
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -186,7 +258,10 @@ export function Breadcrumbs({
         <span key={`${crumb.label}-${i}`}>
           {i > 0 && <span className="mx-2">/</span>}
           {crumb.href ? (
-            <Link href={crumb.href} className="hover:text-[var(--fg)]">
+            <Link
+              href={crumb.href}
+              className="inline-flex min-h-6 items-center hover:text-[var(--fg)]"
+            >
               {crumb.label}
             </Link>
           ) : (

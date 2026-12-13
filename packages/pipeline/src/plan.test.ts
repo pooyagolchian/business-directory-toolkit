@@ -1,3 +1,7 @@
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
 import { spaceOut } from "@directory/core";
 import {
@@ -5,6 +9,7 @@ import {
   buildCrawlPlan,
   fitToBudget,
   loadCity,
+  resolveCityIds,
   tilesAffordable,
 } from "./plan";
 
@@ -146,6 +151,34 @@ describe("availableCities", () => {
   test("names the alternatives when a city config is missing", () => {
     // The error has to teach, since adding a city is the main extension point.
     expect(() => loadCity("atlantis")).toThrow(/Available:.*dubai/s);
+  });
+
+  test.each([
+    "../cities/dubai",
+    "../../package",
+    "Dubai",
+    "dubai/",
+    "_template",
+    "",
+  ])(
+    "refuses an id that is not a plain slug before touching the disk: %j",
+    (id) => {
+      // The id is a path segment; data/inclusions.json and --city both feed it.
+      expect(() => loadCity(id)).toThrow(/not a valid city id/);
+    },
+  );
+
+  test("refuses a config whose own id differs from the file it was loaded as", () => {
+    // A copied file that kept its old id would otherwise crawl and publish
+    // under a city it does not describe.
+    const dir = mkdtempSync(join(tmpdir(), "cities-"));
+    writeFileSync(
+      join(dir, "lisbon.json"),
+      readFileSync(new URL("../../../data/cities/dubai.json", import.meta.url)),
+    );
+    expect(() => loadCity("lisbon", pathToFileURL(`${dir}/`))).toThrow(
+      /declares id "dubai"/,
+    );
   });
 });
 
@@ -335,5 +368,51 @@ describe("tilesAffordable", () => {
     expect(tilesAffordable(100, [], { dense: 0, medium: 0, sparse: 1 })).toBe(
       Number.MAX_SAFE_INTEGER,
     );
+  });
+});
+
+describe("resolveCityIds", () => {
+  // The available list is passed in, so these tests never depend on which
+  // configs happen to be in data/cities/ today.
+  const available = ["abu-dhabi", "dubai", "sharjah"];
+
+  test("defaults to dubai when neither flag is given, as load always has", () => {
+    expect(resolveCityIds({}, available)).toEqual(["dubai"]);
+  });
+
+  test("--city is an alias for one city", () => {
+    expect(resolveCityIds({ city: "sharjah" }, available)).toEqual(["sharjah"]);
+  });
+
+  test("--cities takes a comma-separated list, trimmed and deduplicated", () => {
+    expect(
+      resolveCityIds({ cities: "dubai, sharjah,dubai" }, available),
+    ).toEqual(["dubai", "sharjah"]);
+  });
+
+  test("--cities all means every available config", () => {
+    expect(resolveCityIds({ cities: "all" }, available)).toEqual(available);
+  });
+
+  test("an unknown id throws, listing what is available", () => {
+    expect(() =>
+      resolveCityIds({ cities: "dubai,sharjha" }, available),
+    ).toThrow(/sharjha.*abu-dhabi, dubai, sharjah/);
+  });
+
+  test("an empty list is an error, not an empty load", () => {
+    expect(() => resolveCityIds({ cities: " , " }, available)).toThrow(
+      /--cities/,
+    );
+  });
+
+  test("--city and --cities together is ambiguous and throws", () => {
+    expect(() =>
+      resolveCityIds({ city: "dubai", cities: "sharjah" }, available),
+    ).toThrow(/--city.*--cities/);
+  });
+
+  test("all with no configs is an error", () => {
+    expect(() => resolveCityIds({ cities: "all" }, [])).toThrow(/no city/i);
   });
 });

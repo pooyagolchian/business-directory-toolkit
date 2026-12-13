@@ -23,8 +23,7 @@ export function Disclaimer({ className }: { className?: string }) {
       </a>{" "}
       project (MIT), built with the Business Directory Toolkit. Listings come
       from Google Maps via SearchApi, as of the retrieval date below, so details
-      can be out of date. Not affiliated with Google or with the businesses
-      listed.{" "}
+      can be out of date. Not affiliated with Google or the businesses listed.{" "}
       <Link href="/about" className={link}>
         About this directory
       </Link>

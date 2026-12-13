@@ -19,6 +19,19 @@ export function nearestTile(
   lng: number,
   tiles: CityTile[],
 ): string | null {
+  return nearestTileMatch(lat, lng, tiles)?.id ?? null;
+}
+
+/**
+ * `nearestTile`, plus how near. The distance is a squared equirectangular
+ * value — only meaningful for comparison against another call at the same
+ * point, which is exactly how `assignCity` uses it to choose between cities.
+ */
+export function nearestTileMatch(
+  lat: number,
+  lng: number,
+  tiles: readonly CityTile[],
+): { id: string; distance: number } | null {
   if (tiles.length === 0) return null;
 
   // A degree of longitude shrinks toward the poles — ~11% shorter than a
@@ -26,19 +39,17 @@ export function nearestTile(
   // sitting between two tiles.
   const lngScale = Math.cos((lat * Math.PI) / 180);
 
-  let bestId: string | null = null;
-  let bestDistance = Infinity;
+  let best: { id: string; distance: number } | null = null;
 
   for (const tile of tiles) {
     const dLat = tile.lat - lat;
     const dLng = (tile.lng - lng) * lngScale;
     // Squared distance is enough for a comparison, so skip the square root.
     const distance = dLat * dLat + dLng * dLng;
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestId = tile.id;
+    if (best === null || distance < best.distance) {
+      best = { id: tile.id, distance };
     }
   }
 
-  return bestId;
+  return best;
 }

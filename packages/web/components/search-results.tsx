@@ -38,7 +38,6 @@ export function SearchResults({
   total,
   matches,
   hasFilters,
-  matchedByPhone,
   perPage,
   hrefForPage,
   firstRow,
@@ -49,7 +48,6 @@ export function SearchResults({
   total: number;
   matches: number;
   hasFilters: boolean;
-  matchedByPhone: boolean;
   perPage: number;
   /**
    * One href per batch, index 0 being page 1, built on the server so the URL
@@ -159,7 +157,6 @@ export function SearchResults({
           total={total}
           matches={matches}
           hasFilters={hasFilters}
-          matchedByPhone={matchedByPhone}
         />
       </p>
 
@@ -269,14 +266,12 @@ function ResultCount({
   total,
   matches,
   hasFilters,
-  matchedByPhone,
 }: {
   partial: boolean;
   range: string;
   total: number;
   matches: number;
   hasFilters: boolean;
-  matchedByPhone: boolean;
 }) {
   if (matches === 0) return <>No matches</>;
 
@@ -288,7 +283,6 @@ function ResultCount({
   return (
     <>
       {counted}
-      {matchedByPhone && " · matched by phone number"}
       {partial && ` · showing ${range}`}
     </>
   );

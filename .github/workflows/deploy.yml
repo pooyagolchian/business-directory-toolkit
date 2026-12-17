@@ -125,7 +125,15 @@ jobs:
       # Passed through env rather than interpolated into the script: the
       # choice input is constrained today, but `${{ }}` inside `run:` is the
       # pattern that becomes script injection the day an input is free text.
+      #
+      # The deployment's identity comes from repository variables, never the
+      # repo itself (ADR 0005). Unset, a fork deploys on its CloudFront URL as
+      # "directory.example.com" in canonical links and the sitemap; the
+      # reference deployment sets all three.
       - name: Deploy
         env:
           STAGE: ${{ inputs.stage }}
+          DIRECTORY_DOMAIN: ${{ vars.DIRECTORY_DOMAIN }}
+          DIRECTORY_SITE_URL: ${{ vars.DIRECTORY_SITE_URL }}
+          DIRECTORY_EDGE_BLOCK: ${{ vars.DIRECTORY_EDGE_BLOCK }}
         run: npx sst deploy --stage "$STAGE"

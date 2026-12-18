@@ -971,26 +971,24 @@ describe("selectInclusion", () => {
   );
 });
 
-describe("a recorded Firecrawl response (2026-12-13)", () => {
-  // The first real businesses/search response, recorded from an approved
-  // 10-credit run. It settles the shapes the synthetic fixture had to guess.
+describe("a response in the recorded businesses/search shape", () => {
+  // The structure of a real 10-credit response from 2026-12-13, with every
+  // business value replaced by a synthetic one: no real listing is kept in the
+  // repo. It pins the shapes the first synthetic fixture had to guess.
   const recorded: unknown = JSON.parse(
     readFileSync(
-      new URL(
-        "../../../fixtures/firecrawl/elemental-search.recorded.json",
-        import.meta.url,
-      ),
+      new URL("../../../fixtures/firecrawl/search-shape.json", import.meta.url),
       "utf8",
     ),
   );
   const [place] = parseFirecrawlPlaces(recorded);
 
   test("parses and is accepted for the requested CID", () => {
-    expect(place?.place_id).toBe("ChIJbRitGv9DXz4RxI3UUp4hA3g");
+    expect(place?.place_id).toBe("ChIJ_synthetic_shape_0001");
     const selection = selectInclusion(
       {
-        query: "ELEMENTAL Day Surgical Center Jumeirah Dubai",
-        cid: "8647792673359695300",
+        query: "Example Day Surgical Center Jumeirah Dubai",
+        cid: "81985529216486895",
         city: "dubai",
         locality: "Jumeirah",
         requestedAt: "2026-12-13",
@@ -998,7 +996,7 @@ describe("a recorded Firecrawl response (2026-12-13)", () => {
       parseFirecrawlPlaces(recorded),
       dubai,
     );
-    expect(selection.accepted?.place_id).toBe("ChIJbRitGv9DXz4RxI3UUp4hA3g");
+    expect(selection.accepted?.place_id).toBe("ChIJ_synthetic_shape_0001");
   });
 
   test("maps opening_hours onto the crawl's open_hours shape", () => {
@@ -1018,9 +1016,9 @@ describe("a recorded Firecrawl response (2026-12-13)", () => {
     expect(business?.openHours?.monday).toBe("8 AM–10 PM");
   });
 
-  test("derives the bare domain the crawl's records carry, so the page shows elemental.ae", () => {
+  test("derives the bare domain the crawl's records carry, so the page shows clinic.example", () => {
     const record = toRawLocalResult(place!, dubai);
-    expect(record.domain).toBe("elemental.ae");
+    expect(record.domain).toBe("clinic.example");
     expect(archivedRecordProblem(record)).toBeNull();
   });
 

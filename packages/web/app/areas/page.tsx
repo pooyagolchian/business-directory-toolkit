@@ -1,12 +1,25 @@
 import type { Metadata } from "next";
 import { Breadcrumbs, Page } from "@/components/chrome";
 import { FilterableFacetGrid } from "@/components/filterable";
-import { areas, cityName } from "@/lib/data";
+import { areas, cityName, crawledAt, formatCrawlDate } from "@/lib/data";
+import { indexDescription } from "@/lib/seo-copy";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const all = areas();
+  const crawled = crawledAt();
   return {
     title: "All neighbourhoods",
-    description: `Browse ${cityName()} businesses by neighbourhood.`,
+    description: indexDescription({
+      noun: "neighbourhoods",
+      // The sum of the facets, not stats().businesses: a listing with no
+      // premises in a neighbourhood is in none of them, so the overall count would
+      // overstate what this page links to.
+      total: all.reduce((sum, f) => sum + f.count, 0),
+      city: cityName(),
+      facetCount: all.length,
+      top: all.slice(0, 3),
+      crawled: crawled ? formatCrawlDate(crawled) : null,
+    }),
     alternates: { canonical: "/areas" },
   };
 }

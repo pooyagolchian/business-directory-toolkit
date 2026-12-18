@@ -6,11 +6,14 @@ import { Breadcrumbs, FacetGrid, Page } from "@/components/chrome";
 import { Faq } from "@/components/faq";
 import { buildFaq, itemListJsonLd, serializeJsonLd } from "@directory/core";
 import { SITE_URL } from "@/lib/site";
+import { categoryDescription } from "@/lib/seo-copy";
 import {
   areasInCategory,
   byCategory,
   categories,
   cityName,
+  crawledAt,
+  formatCrawlDate,
   MIN_FOR_INDEX,
 } from "@/lib/data";
 
@@ -42,21 +45,22 @@ export async function generateMetadata({
   const { l2 } = await params;
   const facet = categories().find((c) => c.slug === l2);
   if (!facet) return { title: "Not found" };
+  const spread = areasInCategory(l2);
+  const crawled = crawledAt();
   return {
     title: `${facet.label} in ${cityName()}`,
-    // Formatted, and phrased so n=1 does not need a singular. This read
-    // "1 catering in Dubai" before.
-    //
-    // "One <label> listing" rather than "the one <singular label>", because
-    // deriving a singular from a taxonomy label means guessing at English
-    // morphology with a regex: `.replace(/s$/, "")` turns "Buses" into "Buse"
-    // and leaves mass nouns like "Catering" untouched only by luck. The label
-    // is used attributively instead, so the count noun carries the number and
-    // the label is never inflected at all.
-    description:
-      facet.count === 1
-        ? `One ${facet.label.toLowerCase()} listing in ${cityName()}.`
-        : `${facet.count.toLocaleString()} ${facet.label.toLowerCase()} in ${cityName()}, by neighbourhood.`,
+    // "One <label> listing" for n=1 rather than "the one <singular label>",
+    // because deriving a singular from a taxonomy label means guessing at
+    // English morphology with a regex: `.replace(/s$/, "")` turns "Buses" into
+    // "Buse". The label is used attributively, so it is never inflected.
+    description: categoryDescription({
+      label: facet.label,
+      count: facet.count,
+      city: cityName(),
+      areaCount: spread.length,
+      topAreas: spread.slice(0, 3).map((a) => a.label),
+      crawled: crawled ? formatCrawlDate(crawled) : null,
+    }),
     alternates: { canonical: `/category/${l2}` },
     // Same guard the money pages have carried all along. Nine categories have
     // fewer than three listings; they stay reachable and out of the index.

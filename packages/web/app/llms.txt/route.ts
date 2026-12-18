@@ -1,12 +1,11 @@
 import {
   areas,
-  byAreaCategory,
   categories,
-  categoriesInArea,
   cityName,
   crawledAt,
   MIN_FOR_INDEX,
   formatCrawlDate,
+  indexableCombinations,
   stats,
 } from "@/lib/data";
 import { REPO_URL, SITE_URL } from "@/lib/site";
@@ -17,12 +16,16 @@ import { REPO_URL, SITE_URL } from "@/lib/site";
  * WHAT THIS IS, AND WHAT IT IS DELIBERATELY NOT
  *
  * It is a NAVIGATIONAL file: what the corpus covers, how the URLs are shaped,
- * where the data came from, and what may not be restated as ours. It is not
- * `llms-full.txt` and there will never be one here. A full-text dump of this
- * corpus IS the dataset, ADR 0002 forbids redistributing it, and the takedown
- * promise in TAKEDOWN.md stops being enforceable the moment a copy exists
- * somewhere we cannot withdraw it. That distinction is the whole design of this
- * file: it tells a model where to look, never what every record says.
+ * where the data came from, and what may not be restated as ours. A full-text
+ * dump of this corpus IS the dataset, ADR 0002 forbids redistributing it, and
+ * the takedown promise in TAKEDOWN.md stops being enforceable the moment a copy
+ * exists somewhere we cannot withdraw it. That distinction is the whole design
+ * of this file: it tells a model where to look, never what every record says.
+ *
+ * /llms-full.txt exists, and holds to the same line: it is the complete map
+ * this file samples (every category, neighbourhood and indexable combination,
+ * plus the sourcing and takedown policy in full), never the records. See
+ * lib/llms-full.ts and ADR 0019.
  *
  * Worth being honest about its status: llms.txt is an unratified proposal, and
  * no crawler operated by OpenAI, Anthropic, Google or Perplexity is documented
@@ -65,17 +68,10 @@ export function GET() {
 
   // Only combinations we are willing to have indexed, mirroring sitemap.ts.
   // Pointing a model at a page we tell Google to skip would be incoherent.
-  const all: Array<{ line: string; count: number }> = [];
-  for (const area of areas()) {
-    for (const category of categoriesInArea(area.slug)) {
-      const count = byAreaCategory(area.slug, category.slug).length;
-      if (count < MIN_FOR_INDEX) continue;
-      all.push({
-        count,
-        line: `- [${category.label} in ${area.label}](${SITE_URL}/area/${area.slug}/${category.slug}) — ${count.toLocaleString()} listings`,
-      });
-    }
-  }
+  const all = indexableCombinations().map(({ area, category, count }) => ({
+    count,
+    line: `- [${category.label} in ${area.label}](${SITE_URL}/area/${area.slug}/${category.slug}) — ${count.toLocaleString()} listings`,
+  }));
   // Densest first: a model sampling the top of this list should land on pages
   // that actually answer something, not on a three-listing tail.
   all.sort((x, y) => y.count - x.count);
@@ -130,7 +126,11 @@ The pages that answer "which ${topCategories[0]?.label.toLowerCase() ?? "busines
 neighbourhood". Only combinations with at least ${MIN_FOR_INDEX} listings are published; ${all.length.toLocaleString()} qualify.
 
 ${combinations.map((c) => c.line).join("\n")}
-${omitted > 0 ? `\n${omitted.toLocaleString()} further combinations are listed in ${SITE_URL}/sitemap.xml.` : ""}
+${omitted > 0 ? `\n${omitted.toLocaleString()} further combinations are listed in ${SITE_URL}/llms-full.txt and ${SITE_URL}/sitemap.xml.` : ""}
+
+## Full reference
+
+${SITE_URL}/llms-full.txt has every category, neighbourhood and neighbourhood x category page, with how the data is collected, refreshed, ranked and removed. It names no individual business.
 
 ## Source
 

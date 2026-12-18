@@ -19,8 +19,11 @@ import {
   categories,
   categoriesInArea,
   cityName,
+  crawledAt,
+  formatCrawlDate,
   MIN_FOR_INDEX,
 } from "@/lib/data";
+import { areaCategoryDescription } from "@/lib/seo-copy";
 import { demandedPages, popularQueries } from "@/lib/demand";
 
 /**
@@ -85,14 +88,18 @@ export async function generateMetadata({
 
   const count = byAreaCategory(area, l2).length;
   const where = areaLabel(area);
+  const crawled = crawledAt();
 
   return {
     title: `${facet.label} in ${where}, ${cityName()}`,
-    // "with ratings and addresses" because that is what a list row renders:
-    // title, category, area, address, rating and review count. It used to say
-    // "phone numbers"; rows stopped carrying them on 2026-12-13 (lib/rows.ts),
-    // and a snippet must not promise a column the page does not have.
-    description: `${count} ${facet.label.toLowerCase()} in ${where}, ${cityName()}, with ratings and addresses.`,
+    // What a list row renders, and nothing it does not: see lib/seo-copy.ts.
+    description: areaCategoryDescription({
+      label: facet.label,
+      count,
+      area: where,
+      city: cityName(),
+      crawled: crawled ? formatCrawlDate(crawled) : null,
+    }),
     alternates: { canonical: `/area/${area}/${l2}` },
     // A page with almost nothing on it stays reachable but out of the index.
     // This is the single most important guard on a programmatic site.

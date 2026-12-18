@@ -3,9 +3,9 @@ import { SITE_URL as BASE } from "@/lib/site";
 import {
   allBusinesses,
   areas,
-  byAreaCategory,
   categories,
-  categoriesInArea,
+  crawledAt,
+  indexableCombinations,
   MIN_FOR_INDEX,
 } from "@/lib/data";
 
@@ -20,7 +20,13 @@ import {
  * one file, but generateSitemaps() is the split point when it stops fitting.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  // The date the data was retrieved, not the date of the build. Every URL here
+  // used to carry the build time, so each deploy told Google that ~25,000 pages
+  // had all changed at once. Google ignores lastmod from a sitemap it finds to
+  // be consistently wrong, so a false date was worse than none. The pages are
+  // rendered from the dataset, so the crawl is when their content last moved.
+  const crawled = crawledAt();
+  const now = crawled ? new Date(crawled) : new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: BASE, lastModified: now, changeFrequency: "daily", priority: 1 },
@@ -54,24 +60,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  const moneyPages: MetadataRoute.Sitemap = [];
-  for (const area of areas()) {
-    for (const category of categoriesInArea(area.slug)) {
-      if (byAreaCategory(area.slug, category.slug).length < MIN_FOR_INDEX) {
-        continue;
-      }
-      moneyPages.push({
-        url: `${BASE}/area/${area.slug}/${category.slug}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.9, // the pages that match how people actually search
-      });
-    }
-  }
+  const moneyPages: MetadataRoute.Sitemap = indexableCombinations().map(
+    ({ area, category }) => ({
+      url: `${BASE}/area/${area.slug}/${category.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9, // the pages that match how people actually search
+    }),
+  );
 
+  // Per business, the last crawl that saw it. A listing carried over from an
+  // earlier crawl (ADR 0016) has not been refreshed since, and its date says so.
   const businessPages: MetadataRoute.Sitemap = allBusinesses().map((b) => ({
     url: `${BASE}/business/${b.slug}`,
-    lastModified: now,
+    lastModified: b.lastSeenAt ? new Date(b.lastSeenAt) : now,
     changeFrequency: "monthly",
     priority: 0.6,
   }));

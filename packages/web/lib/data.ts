@@ -435,6 +435,35 @@ export function categoriesInArea(area: string): Facet[] {
     .sort((a, b) => b.count - a.count);
 }
 
+export interface Combination {
+  area: { slug: string; label: string };
+  category: { slug: string; label: string };
+  count: number;
+}
+
+/**
+ * Every neighbourhood x category page this site asks to have indexed.
+ *
+ * One definition for the three places that enumerate them: sitemap.ts,
+ * /llms.txt and /llms-full.txt. Each used to carry its own copy of this loop,
+ * and a page that one lists and another omits is a page the site is
+ * contradicting itself about.
+ */
+export function indexableCombinations(): Combination[] {
+  const out: Combination[] = [];
+  for (const area of areas()) {
+    for (const category of categoriesInArea(area.slug)) {
+      if (category.count < MIN_FOR_INDEX) continue;
+      out.push({
+        area: { slug: area.slug, label: area.label },
+        category: { slug: category.slug, label: category.label },
+        count: category.count,
+      });
+    }
+  }
+  return out;
+}
+
 export function areasInCategory(l2Slug: string): Facet[] {
   const counts = new Map<string, number>();
   for (const b of byCategory(l2Slug)) {

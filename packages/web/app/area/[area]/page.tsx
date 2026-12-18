@@ -11,8 +11,11 @@ import {
   byArea,
   categoriesInArea,
   cityName,
+  crawledAt,
+  formatCrawlDate,
   MIN_FOR_INDEX,
 } from "@/lib/data";
+import { areaDescription } from "@/lib/seo-copy";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -37,12 +40,18 @@ export async function generateMetadata({
   const { area } = await params;
   const facet = areas().find((a) => a.slug === area);
   if (!facet) return { title: "Not found" };
+  const mix = categoriesInArea(area);
+  const crawled = crawledAt();
   return {
     title: `Businesses in ${facet.label}, ${cityName()}`,
-    description:
-      facet.count === 1
-        ? `The one business listed in ${facet.label}, ${cityName()}.`
-        : `${facet.count.toLocaleString()} businesses in ${facet.label}, ${cityName()}, by category.`,
+    description: areaDescription({
+      area: facet.label,
+      count: facet.count,
+      city: cityName(),
+      categoryCount: mix.length,
+      topCategories: mix.slice(0, 3).map((c) => c.label),
+      crawled: crawled ? formatCrawlDate(crawled) : null,
+    }),
     alternates: { canonical: `/area/${area}` },
     ...(facet.count < MIN_FOR_INDEX && {
       robots: { index: false, follow: true },

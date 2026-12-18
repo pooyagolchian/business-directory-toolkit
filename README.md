@@ -49,8 +49,9 @@ in draw.io to edit it, and save it back as the same file.
   the dataset ([ADR 0002](docs/adr/0002-do-not-redistribute-the-dataset.md)).
 
 The toolkit is the product, not any one deployment
-([ADR 0005](docs/adr/0005-toolkit-not-directory.md)). The original Dubai
-reference deployment is offline.
+([ADR 0005](docs/adr/0005-toolkit-not-directory.md)). The Dubai
+reference deployment is live at
+[directory.pooyagolchian.com](https://directory.pooyagolchian.com).
 
 ## Quickstart
 

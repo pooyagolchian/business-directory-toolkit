@@ -3,7 +3,7 @@
 An MIT-licensed **open-source toolkit for building a local business directory
 for any city**, built on SearchApi's Google Maps engine and developed in public
 as part of the SearchApi Developer Ambassador Program.
-Its reference deployment is offline; the toolkit is the product —
+`directory.pooyagolchian.com` is its reference deployment, not the product —
 see `docs/adr/0005-toolkit-not-directory.md`.
 
 Three milestones: **v0.1** pipeline → **v0.2** search → **v1.0** programmatic SEO.

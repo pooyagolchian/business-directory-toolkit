@@ -292,3 +292,30 @@ with non-zero chroma, any 6-digit hex or `rgb()` whose channels differ, and any
 Tailwind hue utility (`text-red-500` and so on) in `globals.css` or in a `.tsx`
 under `app/` or `components/`. A future exception needs a new amendment and a
 change to that test, so it cannot slip in through a pasted component.
+
+## Amendment, 2026-12-19 — the credit lives in the footer only
+
+The header no longer carries the SearchApi wordmark. The footer credit is now
+the only one on the site, and it reads "Built on" where it used to read "Data
+via".
+
+The owner asked for the credit to sit in the footer and nowhere else. The
+2026-08-22 amendment put the mark beside the masthead behind a rule and argued
+that the rule and the muted ink would keep it from competing. The masthead was
+given a full type step so that it could be the one fixed thing in the header,
+and a second wordmark next to it worked against that.
+
+What changes in that amendment's scope:
+
+- **Attribution only, in one place.** The footer, on every page and at every
+  width. Still not a favicon, an app icon or a hero.
+- The words beside the mark are "Built on". "Data via" is retired with the
+  second site; the footer row already says the data was retrieved from Google
+  Maps and on which date.
+- The "hidden below `sm`" consequence is gone. There is no longer a width at
+  which the credit disappears.
+- The geometry ships inline once per page, not twice.
+
+Everything else in that amendment stands: the mark is attribution and not
+identity, it always links to `https://www.searchapi.io/`, it takes its ink from
+`currentColor`, and it is a trademark the MIT grant does not cover.

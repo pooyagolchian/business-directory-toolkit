@@ -53,25 +53,6 @@ export function Header() {
             Directory
           </Link>
           {/*
-            The one mark in a design that otherwise has none — see the
-            amendment in docs/adr/0004-design-system.md. It is inside the
-            masthead group rather than in the nav because it is a statement
-            about what this is built on, not a place to go; the rule and the
-            muted ink are what keep it from reading as a fourth link.
-
-            Hidden below `sm` on space alone: at 375px the masthead and nav
-            already use the full column. The footer credit carries the
-            attribution on small screens.
-          */}
-          <a
-            href="https://www.searchapi.io/"
-            className="label hidden min-h-6 items-center gap-2 border-l border-[var(--rule)] pl-3 whitespace-nowrap text-[var(--muted)] transition-opacity hover:opacity-60 sm:flex"
-          >
-            Built on
-            <SearchApiWordmark className="h-[18px] w-auto" />
-            <span className="sr-only">SearchApi</span>
-          </a>
-          {/*
             Search on every page, not only the two that embed the box. Most
             visitors arrive on a listing from a search engine, and the next
             thing they want is usually another listing.
@@ -177,14 +158,17 @@ export function Footer() {
             Request removal
           </Link>
           {/*
+            The site's only SearchApi credit. The header carried a second one
+            beside the masthead until 2026-12-19; see the amendment of that date
+            in docs/adr/0004-design-system.md for why it left.
+
             The logo replaces the word here rather than joining it. An underline
             under a wordmark reads as a mistake, so this link drops the footer's
-            underline convention and takes the opacity hover the header credit
-            uses. `currentColor` means it inherits the muted ink of the footer
-            row without a second asset.
+            underline convention for an opacity hover. `currentColor` means it
+            inherits the muted ink of the footer row without a second asset.
           */}
           <span className="ml-auto flex items-center gap-2">
-            Data via
+            Built on
             <a
               href="https://www.searchapi.io/"
               className="flex min-h-6 items-center transition-opacity hover:opacity-60"

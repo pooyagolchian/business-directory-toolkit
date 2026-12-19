@@ -1,17 +1,16 @@
 /*
- * SearchApi's wordmark, for the "built on" credit in the header and the data
- * credit in the footer.
+ * SearchApi's wordmark, for the "Built on" credit in the footer, which is the
+ * only place the site shows it.
  *
  * Inline rather than a file in `public/`, for three reasons that all point the
  * same way. It is the only way to get `fill="currentColor"`, which lets one
  * component take its ink from whatever the call site already sets rather than
- * carrying a colour prop or shipping a second asset — both sites happen to be
- * `--muted` today, the header by saying so and the footer by inheriting it
- * from the row — and it means the mark follows the token swap when dark mode
- * lands. It costs no request, and `next.config.ts` is explicit that
- * an extra origin hit on a normal pageview is a bug when the origin is
- * ~250ms away. And there is no SVG loader configured, so `import Logo from
- * "./logo.svg"` would not work here anyway.
+ * carrying a colour prop or shipping a second asset — the footer row is
+ * `--muted` today and the mark inherits it — and it means the mark follows the
+ * token swap when dark mode lands. It costs no request, and `next.config.ts`
+ * is explicit that an extra origin hit on a normal pageview is a bug when the
+ * origin is ~250ms away. And there is no SVG loader configured, so `import
+ * Logo from "./logo.svg"` would not work here anyway.
  *
  * The geometry is generated: `node logo/derive.mjs` prints it, rounded to two
  * decimals. Do not retype it.
@@ -26,10 +25,10 @@
  * sidesteps the vendor file's mismatched intrinsic size, which letterboxes its
  * own artwork to 83% height — see logo/derive.mjs.
  *
- * `aria-hidden`, deliberately: the mark never carries the accessible name. Each
- * call site pairs it with real text ("Built on", "Data via") plus an `sr-only`
- * "SearchApi", so a screen reader hears one coherent phrase instead of a link
- * whose name is an image.
+ * `aria-hidden`, deliberately: the mark never carries the accessible name. The
+ * call site pairs it with real text ("Built on") plus an `sr-only` "SearchApi",
+ * so a screen reader hears one coherent phrase instead of a link whose name is
+ * an image.
  */
 export function SearchApiWordmark({ className }: { className?: string }) {
   return (

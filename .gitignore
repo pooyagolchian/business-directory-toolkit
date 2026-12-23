@@ -1,0 +1,13 @@
+# Crawl output. Never commit it: see "Data rules" in the README.
+/data/
+*.csv
+*.ndjson
+
+.env
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+.DS_Store

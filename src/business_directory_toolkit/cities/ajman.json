@@ -1,0 +1,390 @@
+{
+  "id": "ajman",
+  "name": "Ajman",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": ["ajman emirate", "إمارة عجمان", "ajman", "عجمان", "masfout"],
+  "boundingBoxes": [
+    {
+      "minLat": 25.3542,
+      "maxLat": 25.4506,
+      "minLng": 55.4257,
+      "maxLng": 55.6316
+    },
+    {
+      "minLat": 25.297612400000002,
+      "maxLat": 25.3506978,
+      "minLng": 55.9629913,
+      "maxLng": 56.0414851
+    },
+    {
+      "minLat": 24.7412899,
+      "maxLat": 24.8964923,
+      "minLng": 55.9763405,
+      "maxLng": 56.116138500000005
+    }
+  ],
+  "tiles": [
+    {
+      "id": "al-bustan",
+      "name": "Al Bustan",
+      "lat": 25.4126171,
+      "lng": 55.4482984,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-rashidiya",
+      "name": "Al Rashidiya",
+      "lat": 25.3969159,
+      "lng": 55.4472268,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-nakhil",
+      "name": "Al Nakhil",
+      "lat": 25.4163383,
+      "lng": 55.4404449,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "free-zone",
+      "name": "Free Zone",
+      "lat": 25.4068025,
+      "lng": 55.4531478,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-sawan",
+      "name": "Al Sawan",
+      "lat": 25.39777,
+      "lng": 55.4377412,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-rumailah",
+      "name": "Al Rumailah",
+      "lat": 25.4030017,
+      "lng": 55.431948,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-nuaimia",
+      "name": "Al Nuaimia",
+      "lat": 25.3843557,
+      "lng": 55.4542636,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "ajman-port",
+      "name": "Ajman Port",
+      "lat": 25.4208346,
+      "lng": 55.4543495,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "jazirat-as-safiyah",
+      "name": "Jazirat as Safiyah",
+      "lat": 25.4118806,
+      "lng": 55.4596281,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-zahraa",
+      "name": "Al Zahraa",
+      "lat": 25.3890082,
+      "lng": 55.5077361,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "meshairef",
+      "name": "Meshairef",
+      "lat": 25.408547,
+      "lng": 55.4714297,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "humaidiya-1",
+      "name": "Humaidiya 1",
+      "lat": 25.4214725,
+      "lng": 55.5155158,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "new-industrial",
+      "name": "New Industrial",
+      "lat": 25.3814091,
+      "lng": 55.4802702,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-jerf",
+      "name": "Al Jerf",
+      "lat": 25.4285477,
+      "lng": 55.5171774,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-muwaihat",
+      "name": "Al Muwaihat",
+      "lat": 25.3755154,
+      "lng": 55.4986381,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "tallah-2",
+      "name": "Tallah 2",
+      "lat": 25.3734344,
+      "lng": 55.5080719,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "hamidiya",
+      "name": "Hamidiya",
+      "lat": 25.4032749,
+      "lng": 55.5352878,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-yasmeen",
+      "name": "Al Yasmeen",
+      "lat": 25.372646,
+      "lng": 55.5754565,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "shariyah",
+      "name": "Shariyah",
+      "lat": 24.8147352,
+      "lng": 56.0992536,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-helio",
+      "name": "Al Helio",
+      "lat": 25.4003287,
+      "lng": 55.6004333,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-warqa",
+      "name": "Al Warqa",
+      "lat": 24.8212487,
+      "lng": 56.0792839,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-zawarah",
+      "name": "Al Zawarah",
+      "lat": 25.4368415,
+      "lng": 55.4819011,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "ragayeb",
+      "name": "Ragayeb",
+      "lat": 25.4091672,
+      "lng": 55.5692767,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "muntazy",
+      "name": "Muntazy",
+      "lat": 25.3698541,
+      "lng": 55.5295371,
+      "zoom": 13,
+      "density": "sparse"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "tailors",
+      "tier": "broad"
+    },
+    {
+      "q": "hair salons",
+      "tier": "broad"
+    },
+    {
+      "q": "clothing stores",
+      "tier": "broad"
+    },
+    {
+      "q": "convenience stores",
+      "tier": "broad"
+    },
+    {
+      "q": "cafes",
+      "tier": "broad"
+    },
+    {
+      "q": "laundry",
+      "tier": "broad"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "broad"
+    },
+    {
+      "q": "real estate agents",
+      "tier": "broad"
+    },
+    {
+      "q": "mobile phone shops",
+      "tier": "broad"
+    },
+    {
+      "q": "supermarkets",
+      "tier": "standard"
+    },
+    {
+      "q": "fast food",
+      "tier": "standard"
+    },
+    {
+      "q": "bakeries",
+      "tier": "standard"
+    },
+    {
+      "q": "beauty salons",
+      "tier": "standard"
+    },
+    {
+      "q": "jewellery stores",
+      "tier": "standard"
+    },
+    {
+      "q": "electronics stores",
+      "tier": "standard"
+    },
+    {
+      "q": "travel agencies",
+      "tier": "standard"
+    },
+    {
+      "q": "car rental",
+      "tier": "standard"
+    },
+    {
+      "q": "opticians",
+      "tier": "standard"
+    },
+    {
+      "q": "car parts stores",
+      "tier": "standard"
+    },
+    {
+      "q": "computer stores",
+      "tier": "standard"
+    },
+    {
+      "q": "car repair",
+      "tier": "standard"
+    },
+    {
+      "q": "furniture stores",
+      "tier": "standard"
+    },
+    {
+      "q": "car wash",
+      "tier": "standard"
+    },
+    {
+      "q": "stationery shops",
+      "tier": "standard"
+    },
+    {
+      "q": "banks",
+      "tier": "standard"
+    },
+    {
+      "q": "clinics",
+      "tier": "standard"
+    },
+    {
+      "q": "perfume shops",
+      "tier": "standard"
+    },
+    {
+      "q": "hotels",
+      "tier": "standard"
+    },
+    {
+      "q": "print shops",
+      "tier": "standard"
+    },
+    {
+      "q": "tyre shops",
+      "tier": "niche"
+    },
+    {
+      "q": "paint stores",
+      "tier": "niche"
+    },
+    {
+      "q": "shoe stores",
+      "tier": "niche"
+    },
+    {
+      "q": "schools",
+      "tier": "niche"
+    },
+    {
+      "q": "driving schools",
+      "tier": "niche"
+    },
+    {
+      "q": "florists",
+      "tier": "niche"
+    },
+    {
+      "q": "exchange houses",
+      "tier": "niche"
+    },
+    {
+      "q": "fabric shops",
+      "tier": "niche"
+    },
+    {
+      "q": "gyms",
+      "tier": "niche"
+    },
+    {
+      "q": "ice cream shops",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  },
+  "note": "Generated from OpenStreetMap, then hand-edited (2026-12-13): display name 'Ajman Emirate' -> 'Ajman'; cityNames gained 'ajman' and 'عجمان' (both appear in the v0.1 crawl's raw responses; the generated names matched neither) and 'masfout' (unverified spelling); the main box was cut to the land vertices of OSM relation 3766482, dropping an offshore lobe that reached 25.62 N and contained Umm Al Quwain town. Manama and Masfout exclave boxes are as generated."
+}

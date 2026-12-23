@@ -1,0 +1,307 @@
+{
+  "id": "umm-al-quwain",
+  "name": "Umm Al Quwain",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": [
+    "umm al-quwain emirate",
+    "أم القيوين",
+    "umm al quwain",
+    "umm al-quwain"
+  ],
+  "boundingBoxes": [
+    {
+      "minLat": 25.463,
+      "maxLat": 25.662,
+      "minLng": 55.5,
+      "maxLng": 55.831
+    }
+  ],
+  "tiles": [
+    {
+      "id": "al-reqqah",
+      "name": "Al Reqqah",
+      "lat": 25.5582387,
+      "lng": 55.5537414,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-dar-al-baidah",
+      "name": "Al Dar Al Baidah",
+      "lat": 25.5576579,
+      "lng": 55.5597066,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-maidan",
+      "name": "Al Maidan",
+      "lat": 25.5509211,
+      "lng": 55.5414676,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-hamrah",
+      "name": "Al Hamrah",
+      "lat": 25.5416284,
+      "lng": 55.5488061,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "old-town-area",
+      "name": "Old Town Area",
+      "lat": 25.5909105,
+      "lng": 55.5754566,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-raas",
+      "name": "Al Raas",
+      "lat": 25.5683431,
+      "lng": 55.5538272,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "lamagdar",
+      "name": "Lamagdar",
+      "lat": 25.5836917,
+      "lng": 55.5611229,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-rowdah",
+      "name": "Al Rowdah",
+      "lat": 25.5769176,
+      "lng": 55.563569,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "diwwan-al-amiri",
+      "name": "Diwwan Al Amiri",
+      "lat": 25.5715218,
+      "lng": 55.5664879,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-haweah",
+      "name": "Al Haweah",
+      "lat": 25.5789499,
+      "lng": 55.5581188,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "industrial-area",
+      "name": "Industrial Area",
+      "lat": 25.5030945,
+      "lng": 55.5536555,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "green-belt",
+      "name": "Green Belt",
+      "lat": 25.5151013,
+      "lng": 55.5429267,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-haditha",
+      "name": "Al Haditha",
+      "lat": 25.5402731,
+      "lng": 55.5366182,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "as-salamah-a",
+      "name": "As Salamah A",
+      "lat": 25.4941451,
+      "lng": 55.5784906,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "defence-camp",
+      "name": "Defence Camp",
+      "lat": 25.52823,
+      "lng": 55.5486774,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-abraq",
+      "name": "Al Abraq",
+      "lat": 25.4897693,
+      "lng": 55.5638694,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-ramlah",
+      "name": "Al Ramlah",
+      "lat": 25.5114607,
+      "lng": 55.5788039,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-madar",
+      "name": "Al Madar",
+      "lat": 25.5269521,
+      "lng": 55.5329704,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-shebeakah",
+      "name": "Al Shebeakah",
+      "lat": 25.624889,
+      "lng": 55.7027434,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-rafaah",
+      "name": "Al Rafaah",
+      "lat": 25.6177076,
+      "lng": 55.704541,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-atheab",
+      "name": "Al Atheab",
+      "lat": 25.5165731,
+      "lng": 55.694332,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "emirates-modern-industrial",
+      "name": "Emirates Modern Industrial",
+      "lat": 25.5553737,
+      "lng": 55.7306384,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-aahad",
+      "name": "Al Aahad",
+      "lat": 25.525829,
+      "lng": 55.5683326,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-door",
+      "name": "Al Door",
+      "lat": 25.4862829,
+      "lng": 55.6631755,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-medfeq",
+      "name": "Al Medfeq",
+      "lat": 25.6370384,
+      "lng": 55.7345866,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-salmah",
+      "name": "Al Salmah",
+      "lat": 25.5099114,
+      "lng": 55.6337356,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "emirates-modern-industrial-2",
+      "name": "Emirates Modern Industrial",
+      "lat": 25.557929,
+      "lng": 55.6499576,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "shanteer",
+      "name": "Shanteer",
+      "lat": 25.471871,
+      "lng": 55.6124496,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "umm-al-quwain-airport",
+      "name": "Umm Al Quwain Airport",
+      "lat": 25.5830918,
+      "lng": 55.6749343,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "umm-al-quwain-marina",
+      "name": "Umm Al Quwain Marina",
+      "lat": 25.527959,
+      "lng": 55.6065272,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "umm-al-thuoob",
+      "name": "Umm Al Thuoob",
+      "lat": 25.557929,
+      "lng": 55.6945895,
+      "zoom": 13,
+      "density": "sparse"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "hair salons",
+      "tier": "broad"
+    },
+    {
+      "q": "convenience stores",
+      "tier": "standard"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "standard"
+    },
+    {
+      "q": "tailors",
+      "tier": "standard"
+    },
+    {
+      "q": "clothing stores",
+      "tier": "niche"
+    },
+    {
+      "q": "mobile phone shops",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  },
+  "note": "Generated from OpenStreetMap, then hand-edited (2026-12-13): display name 'Umm al-Quwain Emirate' -> 'Umm Al Quwain'; cityNames gained 'umm al quwain' and 'umm al-quwain' (the generated 'umm al-quwain emirate' is not a string the engine returns); the box was cut to the coastal body of OSM relation 3766487 - the generated one reached 25.31 N via the inland Falaj Al Mualla strip and 55.38 E via an offshore vertex, containing all of Ajman. Falaj Al Mualla has no tile and no box. Only 7 categories: OSM category presence here is thin, and the generator was left to choose."
+}

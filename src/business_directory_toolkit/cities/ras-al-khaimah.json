@@ -1,0 +1,524 @@
+{
+  "id": "ras-al-khaimah",
+  "name": "Ras Al Khaimah",
+  "countryCode": "AE",
+  "phoneRegion": "AE",
+  "cityNames": [
+    "ras al-khaimah emirate",
+    "رأس الخيمة",
+    "ras al khaimah",
+    "ras al-khaimah",
+    "إمارة رأس الخيمة"
+  ],
+  "boundingBoxes": [
+    {
+      "minLat": 25.563,
+      "maxLat": 26.154,
+      "minLng": 55.7233,
+      "maxLng": 56.198
+    }
+  ],
+  "tiles": [
+    {
+      "id": "dafan-al-nakheel",
+      "name": "Dafan Al Nakheel",
+      "lat": 25.7976889,
+      "lng": 55.9697198,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-nakhil",
+      "name": "Al Nakhil",
+      "lat": 25.7886471,
+      "lng": 55.9775948,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "suhaim",
+      "name": "Suhaim",
+      "lat": 25.7900056,
+      "lng": 55.9595958,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-jazeera-al-hamra",
+      "name": "Al Jazeera Al Hamra",
+      "lat": 25.7094649,
+      "lng": 55.8000203,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-seer",
+      "name": "Al Seer",
+      "lat": 25.7958922,
+      "lng": 55.980277,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-mahatah",
+      "name": "Al Mahatah",
+      "lat": 25.7996208,
+      "lng": 55.9560728,
+      "zoom": 15,
+      "density": "dense"
+    },
+    {
+      "id": "al-mamoura",
+      "name": "Al Mamoura",
+      "lat": 25.8105161,
+      "lng": 55.9754705,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hudaibah",
+      "name": "Al Hudaibah",
+      "lat": 25.7969934,
+      "lng": 55.9851694,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-mairid",
+      "name": "Al Mairid",
+      "lat": 25.8146885,
+      "lng": 55.9627676,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "khuzam",
+      "name": "Khuzam",
+      "lat": 25.7534205,
+      "lng": 55.9203243,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "rak-city",
+      "name": "RAK City",
+      "lat": 25.7993503,
+      "lng": 55.9477901,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-araibi",
+      "name": "Al Araibi",
+      "lat": 25.7786773,
+      "lng": 55.9756422,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "dafan-al-khor",
+      "name": "Dafan Al Khor",
+      "lat": 25.7724554,
+      "lng": 55.9340143,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-gurum-resort",
+      "name": "Al Gurum Resort",
+      "lat": 25.775122,
+      "lng": 55.9565019,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-nadiyah",
+      "name": "Al Nadiyah",
+      "lat": 25.7582327,
+      "lng": 55.9108829,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "dahan",
+      "name": "Dahan",
+      "lat": 25.7752766,
+      "lng": 55.9253025,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hamra-free-zone",
+      "name": "Al Hamra Free Zone",
+      "lat": 25.6760321,
+      "lng": 55.800247,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-dhait-north",
+      "name": "Al Dhait North",
+      "lat": 25.7520484,
+      "lng": 55.9293365,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hudiabah",
+      "name": "Al Hudiabah",
+      "lat": 25.8046822,
+      "lng": 55.986371,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-darbijaniya",
+      "name": "Al Darbijaniya",
+      "lat": 25.8192277,
+      "lng": 55.97929,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "mina-al-arab",
+      "name": "Mina Al arab",
+      "lat": 25.7202713,
+      "lng": 55.8352659,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-marjan-island",
+      "name": "Al Marjan Island",
+      "lat": 25.6810601,
+      "lng": 55.7432555,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-hamra-industrial-area",
+      "name": "Al Hamra Industrial Area",
+      "lat": 25.6538289,
+      "lng": 55.7894324,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "rams",
+      "name": "Rams",
+      "lat": 25.8825467,
+      "lng": 56.0329341,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "seih-al-uraibi",
+      "name": "Seih Al Uraibi",
+      "lat": 25.7805322,
+      "lng": 55.9978723,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-tharfah",
+      "name": "Al Tharfah",
+      "lat": 25.7558749,
+      "lng": 55.9647846,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-joulan",
+      "name": "Al Joulan",
+      "lat": 25.8185903,
+      "lng": 55.9880018,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "khazam",
+      "name": "Khazam",
+      "lat": 25.7586965,
+      "lng": 55.9451723,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-dhait-south",
+      "name": "Al Dhait South",
+      "lat": 25.7244469,
+      "lng": 55.9269331,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-ghubb",
+      "name": "Al Ghubb",
+      "lat": 25.8088692,
+      "lng": 55.9908504,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-nudood",
+      "name": "Al Nudood",
+      "lat": 25.8260846,
+      "lng": 55.982809,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "julphar",
+      "name": "Julphar",
+      "lat": 25.8305821,
+      "lng": 55.9852659,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "az-zahrah",
+      "name": "Az Zahrah",
+      "lat": 25.784178,
+      "lng": 56.0123697,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-sharisha",
+      "name": "Al Sharisha",
+      "lat": 25.8301019,
+      "lng": 55.996499,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "saih-al-hudiabah",
+      "name": "Saih Al Hudiabah",
+      "lat": 25.7937091,
+      "lng": 55.9943962,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-ghubb-2",
+      "name": "Al Ghubb",
+      "lat": 25.8140317,
+      "lng": 55.9973144,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-mataf",
+      "name": "Al Mataf",
+      "lat": 25.8363981,
+      "lng": 55.9886026,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-ragibah",
+      "name": "Al Ragibah",
+      "lat": 25.6984631,
+      "lng": 55.8927725,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "seih-al-qurum",
+      "name": "Seih Al Qurum",
+      "lat": 25.9193797,
+      "lng": 56.0515852,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "shabiat-rashed",
+      "name": "Shabiat Rashed",
+      "lat": 25.8402992,
+      "lng": 56.009202,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-kharran",
+      "name": "Al Kharran",
+      "lat": 25.734344,
+      "lng": 55.9681318,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "ar-rafaah",
+      "name": "Ar Rafā'ah",
+      "lat": 25.6986178,
+      "lng": 55.8589552,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "wadi-ammar",
+      "name": "Wadi Ammar",
+      "lat": 25.8281319,
+      "lng": 56.0024428,
+      "zoom": 14,
+      "density": "medium"
+    },
+    {
+      "id": "al-jazirah-al-hamra",
+      "name": "Al Jazirah Al Hamra",
+      "lat": 25.6840768,
+      "lng": 55.823078,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-qusaidat",
+      "name": "Al Qusaidat",
+      "lat": 25.7519711,
+      "lng": 55.9885596,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "ghalilah",
+      "name": "Ghalilah",
+      "lat": 25.9564241,
+      "lng": 56.0669231,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "khor-khwair",
+      "name": "Khor Khwair",
+      "lat": 25.9658776,
+      "lng": 56.0543258,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "liwa-badr",
+      "name": "Liwa Badr",
+      "lat": 25.7838556,
+      "lng": 56.0273981,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "seih-al-ghubb",
+      "name": "Seih Al Ghubb",
+      "lat": 25.8007026,
+      "lng": 56.0080862,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-burairat",
+      "name": "Al Burairat",
+      "lat": 25.7632185,
+      "lng": 56.0138368,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-fahlain",
+      "name": "Al Fahlain",
+      "lat": 25.6780434,
+      "lng": 55.9945677,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-hamraniyah",
+      "name": "Al Hamraniyah",
+      "lat": 25.5882786,
+      "lng": 55.9054754,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-heel",
+      "name": "Al Heel",
+      "lat": 25.7119263,
+      "lng": 56.0206553,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "al-midhnab-bani-saad",
+      "name": "Al Midhnab Bani Sa'ad",
+      "lat": 25.6993049,
+      "lng": 56.0272449,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "digdaga",
+      "name": "Digdaga",
+      "lat": 25.6551443,
+      "lng": 55.9317396,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "khatt",
+      "name": "Khatt",
+      "lat": 25.6351814,
+      "lng": 55.9875296,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "ribiyyah",
+      "name": "Ribiyyah",
+      "lat": 25.734349,
+      "lng": 56.025358,
+      "zoom": 13,
+      "density": "sparse"
+    },
+    {
+      "id": "suhailah",
+      "name": "Suhailah",
+      "lat": 25.6972621,
+      "lng": 55.9523412,
+      "zoom": 13,
+      "density": "sparse"
+    }
+  ],
+  "categories": [
+    {
+      "q": "restaurants",
+      "tier": "broad"
+    },
+    {
+      "q": "supermarkets",
+      "tier": "broad"
+    },
+    {
+      "q": "cafes",
+      "tier": "standard"
+    },
+    {
+      "q": "fast food",
+      "tier": "standard"
+    },
+    {
+      "q": "car dealerships",
+      "tier": "standard"
+    },
+    {
+      "q": "petrol stations",
+      "tier": "niche"
+    },
+    {
+      "q": "pharmacies",
+      "tier": "niche"
+    }
+  ],
+  "verification": {
+    "status": "generated",
+    "source": "openstreetmap",
+    "generatedAt": "2026-12-13",
+    "generator": "0.1.0"
+  },
+  "note": "Generated from OpenStreetMap, then hand-edited (2026-12-13): display name 'Ras al-Khaimah Emirate' -> 'Ras Al Khaimah'; cityNames gained 'ras al khaimah' (the v0.1 crawl's raw responses carry 'Ras Al Khaimah' and 'إمارة رأس الخيمة', neither of which the generated names matched), 'ras al-khaimah' and the Arabic emirate form; boxes cut to the main body north of the Umm Al Quwain border vertex at 25.565 N - the tile-less inland strip south of it and the tile-less southern enclave were dropped because they overlapped Ajman, Sharjah and Dubai's Hatta box; the west edge was moved from the polygon's offshore vertex at 55.597 E to 55.723 E (Al Marjan Island, the westernmost tile, minus 0.02 deg) so the box stops covering Umm Al Quwain's airport and Al Rafaah. Only 7 categories: OSM category presence here is thin, and the generator was left to choose."
+}

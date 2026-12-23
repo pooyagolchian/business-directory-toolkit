@@ -1,0 +1,44 @@
+{
+  "_readme": [
+    "Save this as <your-city>.json, where the file name matches the id below.",
+    "Then: bdt plan  --city ./<your-city>.json             free, no API calls",
+    "      bdt crawl --city ./<your-city>.json --dry-run   shows the credit cost",
+    "",
+    "TILES matter most. The Google Maps engine stops at about 200 results per",
+    "query (page 11 is empty), so no single query can cover a city. Use real",
+    "neighbourhood centres, not an even grid: a grid spends requests on water,",
+    "desert and airports.",
+    "",
+    "density sets how many pages are fetched, so it is the main cost lever:",
+    "  dense   broad 5 pages, standard 3, niche 1   city centre, shopping streets",
+    "  medium  broad 3, standard 2, niche 0         residential with shops",
+    "  sparse  broad 1, standard 0, niche 0         outskirts, industrial",
+    "",
+    "zoom: 15 for dense, 14 for medium, 13 for sparse. Higher is a smaller area.",
+    "",
+    "cityNames must match the engine's `city` field. Check one live result first.",
+    "boundingBoxes are a sanity check only. Use several for detached territory,",
+    "or [] to skip the check."
+  ],
+  "id": "example",
+  "name": "Example City",
+  "countryCode": "GB",
+  "phoneRegion": "GB",
+  "cityNames": ["example city", "example"],
+  "boundingBoxes": [
+    { "minLat": 53.35, "maxLat": 53.55, "minLng": -2.35, "maxLng": -2.15 }
+  ],
+  "tiles": [
+    { "id": "city-centre", "name": "City Centre", "lat": 53.4808, "lng": -2.2426, "zoom": 15, "density": "dense" },
+    { "id": "northern-quarter", "name": "Northern Quarter", "lat": 53.4839, "lng": -2.2364, "zoom": 15, "density": "medium" },
+    { "id": "outskirts", "name": "Outskirts", "lat": 53.42, "lng": -2.29, "zoom": 13, "density": "sparse" }
+  ],
+  "categories": [
+    { "q": "restaurants", "tier": "broad" },
+    { "q": "cafes", "tier": "broad" },
+    { "q": "pharmacies", "tier": "broad" },
+    { "q": "hotels", "tier": "standard" },
+    { "q": "dentists", "tier": "standard" },
+    { "q": "law firms", "tier": "niche" }
+  ]
+}
